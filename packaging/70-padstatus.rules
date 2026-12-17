@@ -1,0 +1,6 @@
+# PadStatus: acesso do usuário logado aos controles (uaccess: só quem está na sessão ativa).
+# Botões e vibração (os nós de gamepad em geral já têm uaccess pelo systemd).
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+# Sensores de movimento (usados para reconhecer clone com giroscópio zerado).
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="*Motion Sensors", TAG+="uaccess"
+# A luz dos controles Sony não precisa de regra: o app pisca pelo systemd-logind (SetBrightness).

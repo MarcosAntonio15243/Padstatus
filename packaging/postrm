@@ -1,0 +1,14 @@
+#!/bin/sh
+# Descarrega a regra udev e apaga o atalho de início com o sistema, que apontaria para um binário que não existe mais.
+set -e
+case "$1" in
+    remove|purge)
+        if command -v udevadm >/dev/null 2>&1; then
+            udevadm control --reload || true
+        fi
+        for dir in /home/*/.config/autostart /root/.config/autostart; do
+            rm -f "$dir/PadStatus.desktop" "$dir/padstatus.desktop"
+        done
+        ;;
+esac
+exit 0
