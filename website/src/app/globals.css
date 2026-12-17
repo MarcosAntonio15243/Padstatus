@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --color-ink: #1b1f27;
+  --color-muted: #4b5260;
+  --color-subtle: #6b7280;
+  --color-faint: #8a909c;
+  --color-base: #eef0f4;
+  --color-well: #e7eaf0;
+  --color-brand: #0078d7;
+  --color-brand-dark: #006cc1;
+  --color-brand-soft: #e3effa;
+  --color-amber: #e8930c;
+}
+
+/* Layers from the app: sunken wells, raised surfaces, pill tags. */
+@utility raised { background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 0 0 1px rgba(16,24,40,.06); }
+@utility raised-lg { background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 14px 30px -16px rgba(16,24,40,.3), 0 0 0 1px rgba(16,24,40,.06); }
+@utility sunken { background: var(--color-well); box-shadow: inset 0 1px 3px rgba(16,24,40,.10), inset 0 0 0 1px rgba(16,24,40,.04); }
+@utility tag { display: inline-block; padding: 8px 18px; border-radius: 999px; background: #fff; color: var(--color-muted); font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 14px -6px rgba(16,24,40,.22), 0 0 0 1px rgba(16,24,40,.07); }
+@utility btn-primary { background: var(--color-brand); color: #fff; box-shadow: 0 6px 16px rgba(0,120,215,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+
+html { background: var(--color-base); }
+body { margin: 0; color: var(--color-ink); background: var(--color-base); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html { scroll-padding-top: 72px; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+
+/* How it works: the side waves run down one period (560 units) and loop. */
+@keyframes wave-down { from { transform: translateY(-560px); } to { transform: translateY(0); } }
+.waves { animation: wave-down 14s linear infinite; }
+
+/* Compatibility: each track holds the list twice and slides by half its width. */
+@keyframes marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.marquee { animation: marquee-left 70s linear infinite; }
+.marquee.reverse { animation-name: marquee-right; }
+@media (hover: hover) { .marquee-wrap:hover .marquee { animation-play-state: paused; } }
+.marquee-wrap.paused .marquee { animation-play-state: paused; }
+
+/* FAQ and download: outline shapes drift a few pixels and tilt. */
+@keyframes float { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(var(--dx, 4px), var(--dy, -10px)) rotate(var(--rot, 8deg)); } }
+.float { transform-box: fill-box; transform-origin: center; animation: float var(--dur, 9s) ease-in-out var(--delay, 0s) infinite; }
+/* Phones: the shapes barely move. */
+@keyframes float-lite { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(calc(var(--dx, 4px) * .3), calc(var(--dy, -10px) * .3)) rotate(calc(var(--rot, 8deg) * .3)); } }
+@media (max-width: 767px) { .float { animation-name: float-lite; animation-duration: calc(var(--dur, 9s) * 1.6); } }
+
+/* Slow arcs on the inner panels. */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin-slow { transform-box: view-box; animation: spin 90s linear infinite; }
+
+/* In use: the signal rings at the sides pulse outward, one after another. */
+@keyframes ring-out { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: .5; } }
+.ring-out { transform-box: view-box; animation: ring-out 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
