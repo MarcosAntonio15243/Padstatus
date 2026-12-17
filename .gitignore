@@ -1,0 +1,19 @@
+# dependências e builds
+node_modules/
+app/src-tauri/target/
+app/src-tauri/gen/
+
+# arquivos locais (não vão para o repositório)
+.claude/
+HANDOFF.md
+ui-backup-pre-redesign/
+prototipo/
+models3d/
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+.env*
