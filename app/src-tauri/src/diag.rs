@@ -10,8 +10,7 @@ const BTN_LAST: usize = 0x13f;
 const UDEV_RULES: [&str; 3] =
     ["/etc/udev/rules.d/70-padstatus.rules", "/usr/lib/udev/rules.d/70-padstatus.rules", "/lib/udev/rules.d/70-padstatus.rules"];
 /// Repositório onde os problemas são reportados. Enquanto for None, o botão Reportar avisa que falta configurar.
-/// Ex.: Some("https://github.com/usuario/padstatus")
-pub const REPO: Option<&str> = None;
+pub const REPO: Option<&str> = Some("https://github.com/MarcosAntonio15243/Padstatus");
 /// O GitHub recusa endereços muito longos; o diagnóstico é cortado para caber (o completo vai para a área de transferência).
 const MAX_URL: usize = 7500;
 
