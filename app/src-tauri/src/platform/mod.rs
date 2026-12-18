@@ -3,4 +3,4 @@
 #[cfg_attr(target_os = "linux", path = "linux/mod.rs")]
 mod native;
 
-pub use native::{Bluetooth, Diag, Handle, Pads};
+pub use native::{Bluetooth, Desktop, Diag, Handle, Pads};

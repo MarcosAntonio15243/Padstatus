@@ -1,4 +1,5 @@
 mod bluetooth;
+mod desktop;
 mod diag;
 mod i18n;
 mod input;
@@ -7,12 +8,12 @@ mod pads;
 mod platform;
 mod store;
 mod tray;
-mod wayland;
 
 use bluetooth::BluetoothBackend;
+use desktop::DesktopBackend;
 use diag::DiagBackend;
 use pads::{Battery, Pad, PadBackend};
-use platform::{Bluetooth, Diag, Pads};
+use platform::{Bluetooth, Desktop, Diag, Pads};
 use i18n::{pad_name, tr};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -550,10 +551,10 @@ fn show_overlay(app: AppHandle) {
 }
 
 pub fn run() {
-    wayland::prefer_xwayland();
+    Desktop::prepare();
     let store = Store::load();
     i18n::set(&store.settings.lang);
-    let live = Live { shortcut_mode: if wayland::is_wayland() { "system" } else { "keyboard" }, ..Live::default() };
+    let live = Live { shortcut_mode: Desktop::shortcut_mode(), ..Live::default() };
     let shared = Arc::new(Shared { store: Mutex::new(store), live: Mutex::new(live) });
 
     tauri::Builder::default()
@@ -632,29 +633,17 @@ pub fn run() {
             if let Err(e) = app.global_shortcut().register(shortcut.as_str()) {
                 eprintln!("atalho {shortcut} não registrado: {e}");
             }
-            // No Wayland o atalho do X11 só vale com uma janela X11 em foco: tenta o portal, que vale sempre.
-            // Roda à parte porque o portal pode abrir uma janela pedindo confirmação ao usuário.
-            if wayland::is_wayland() {
-                let h = handle.clone();
-                thread::spawn(move || {
-                    if wayland::portal_shortcut(h.clone(), shortcut, tr("portal_shortcut", &[])) {
-                        let _ = h.global_shortcut().unregister_all();
-                        h.state::<Arc<Shared>>().live.lock().unwrap().shortcut_mode = "portal";
-                        emit_state(&h);
-                    }
-                });
-            }
-            // Linux: o ícone padrão das janelas é o de 512 px, grande demais para o GTK publicar no X11
-            // (_NET_WM_ICON). Sem ele o Alt+Tab fica sem ícone e o painel usa uma versão pequena e borrada.
-            // O de 256 px passa. No Windows o ícone vem do .ico embutido no executável.
-            #[cfg(target_os = "linux")]
-            for label in ["main", "splash", "overlay"] {
-                if let (Some(w), Ok(icon)) =
-                    (app.get_webview_window(label), tauri::image::Image::from_bytes(include_bytes!("../icons/128x128@2x.png")))
-                {
-                    let _ = w.set_icon(icon);
+            // Atalho pelo sistema, quando ele precisa (portal no Wayland). Roda à parte porque pode abrir uma
+            // janela pedindo confirmação ao usuário.
+            let h = handle.clone();
+            thread::spawn(move || {
+                if Desktop::system_shortcut(h.clone(), shortcut, tr("portal_shortcut", &[])) {
+                    let _ = h.global_shortcut().unregister_all();
+                    h.state::<Arc<Shared>>().live.lock().unwrap().shortcut_mode = "portal";
+                    emit_state(&h);
                 }
-            }
+            });
+            Desktop::setup_windows(&handle);
             tray::create(&handle)?;
             // Aberto pelo usuário (ou pelo sistema, com "abrir escondido" desligado): tela de carregamento
             // até a interface avisar que terminou (ui_ready), com um limite caso ela nunca avise.
