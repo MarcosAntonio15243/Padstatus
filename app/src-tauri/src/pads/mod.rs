@@ -5,6 +5,13 @@ use crate::platform::{Handle, Pads};
 // Os sistemas sem implementação (platform/unsupported.rs) não reconhecem controles nem geram eventos.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) mod model;
+// Protocolos HID e estado completo da entrada: para os sistemas sem driver que traduza os controles.
+// Compilados também nos testes, para rodarem em qualquer sistema.
+#[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) mod hid;
+#[cfg(any(windows, test))]
+pub(crate) mod state;
 
 #[derive(Clone, Debug)]
 pub struct Pad {
@@ -23,6 +30,7 @@ pub struct Pad {
     pub handle: Handle,
 }
 
+#[derive(Clone, Copy, Debug)]
 pub struct Battery {
     pub pct: u8,
     pub status: &'static str,
