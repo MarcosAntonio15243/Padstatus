@@ -185,3 +185,27 @@ mod tests {
         assert!(r.starts_with("PadStatus diagnostic\napp: 0.0.0"));
     }
 }
+
+/// Instala a regra udev em /etc pelo pkexec (pede a senha do administrador) e recarrega o udev.
+/// É o caminho da AppImage, que não tem instalador; no .deb e no .rpm a regra já vem no pacote.
+pub fn install_rule() -> Result<(), String> {
+    let tmp = std::env::temp_dir().join("70-padstatus.rules");
+    fs::write(&tmp, include_str!("../../../packaging/70-padstatus.rules")).map_err(|e| e.to_string())?;
+    let status = std::process::Command::new("pkexec")
+        .args([
+            "sh",
+            "-c",
+            "install -m 644 \"$1\" /etc/udev/rules.d/70-padstatus.rules && udevadm control --reload \
+             && udevadm trigger --subsystem-match=input",
+            "sh",
+        ])
+        .arg(&tmp)
+        .status();
+    let _ = fs::remove_file(&tmp);
+    match status {
+        Ok(s) if s.success() => Ok(()),
+        // 126: o usuário cancelou a senha; 127: sem permissão.
+        Ok(_) => Err(crate::i18n::tr("rule_failed", &[])),
+        Err(_) => Err(crate::i18n::tr("rule_no_pkexec", &[])),
+    }
+}

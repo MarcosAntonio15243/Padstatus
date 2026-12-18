@@ -526,6 +526,8 @@ html,body{overflow:hidden;height:100%}
 .chip-gray{display:inline-flex;align-items:center;padding:7px 18px;border-radius:12px;background:var(--off-bg);color:var(--text2);font-weight:600}
 .det-stage .readout{position:static;min-height:30px}
 .det-stage .hint{position:static;width:auto;color:var(--muted);text-align:center;line-height:31px;max-width:760px}
+#allow-access[hidden]{display:none}
+#allow-access{margin-top:12px}
 .det-stage .credit{position:static;font-size:17px}
 .rail{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;border-radius:26px;background:var(--track);box-shadow:var(--inset)}
 .rl{position:relative;width:68px;height:68px;border-radius:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--white);box-shadow:var(--raised);transition:scale .08s,background-color .12s}
@@ -865,6 +867,7 @@ html,body{overflow:hidden;height:100%}
       <div class="det-chips"><span class="chip-st" id="det-batt"><svg class="bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span data-bind="battShort"></span></span><span class="chip-gray" data-bind="connLong"></span></div>
       <div class="readout" data-readout="cv-main"></div>
       <div class="hint"></div>
+      <div class="pbtn primary" id="allow-access" data-on="allowAccess" data-i18n="allowAccess" hidden></div>
       <div class="credit" id="credit"></div>
     </div>
     <!-- Ações em ícones; com o mouse sobre a barra, os nomes aparecem ao lado (o apontado em destaque). -->
