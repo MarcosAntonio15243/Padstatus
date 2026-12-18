@@ -67,11 +67,6 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "deb",
-      "rpm",
-      "appimage"
-    ],
     "category": "Utility",
     "shortDescription": "Bateria e botões dos controles conectados",
     "icon": [
@@ -81,22 +76,6 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ],
-    "linux": {
-      "deb": {
-        "files": {
-          "/usr/lib/udev/rules.d/70-padstatus.rules": "../../packaging/70-padstatus.rules"
-        },
-        "postInstallScript": "../../packaging/postinst",
-        "postRemoveScript": "../../packaging/postrm"
-      },
-      "rpm": {
-        "files": {
-          "/usr/lib/udev/rules.d/70-padstatus.rules": "../../packaging/70-padstatus.rules"
-        },
-        "postInstallScript": "../../packaging/postinst",
-        "postRemoveScript": "../../packaging/postrm"
-      }
-    }
+    ]
   }
 }
