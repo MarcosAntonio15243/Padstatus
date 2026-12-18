@@ -3,7 +3,7 @@
 use super::pads::{ABS_X, BTN_GAMEPAD};
 use super::sysfs::{driver, has_bit, hex, read};
 use crate::diag::DiagBackend;
-use crate::pads::kind_of;
+use crate::pads::model::kind_of;
 use std::fmt::Write;
 use std::fs;
 use std::path::Path;

@@ -183,6 +183,11 @@ fn text(key: &str) -> (&'static str, &'static str, &'static str) {
             "Start with the system only works in the installed app",
             "Iniciar con el sistema solo funciona en la app instalada",
         ),
+        "unsupported" => (
+            "Ainda não disponível neste sistema",
+            "Not available on this system yet",
+            "Aún no disponible en este sistema",
+        ),
         "overlay_none" => ("Nenhum controle conectado", "No controller connected", "Ningún control conectado"),
         _ => ("?", "?", "?"),
     }

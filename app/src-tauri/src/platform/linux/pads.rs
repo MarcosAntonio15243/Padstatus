@@ -1,6 +1,7 @@
 // Controles no Linux: descoberta e bateria pelo sysfs, entrada e vibração pelo evdev, luz pelo systemd-logind.
 use super::sysfs::{driver, has_bit, hex, read};
-use crate::pads::{display_name, is_nintendo, kind_of, nobat_hint, Battery, Pad, PadBackend, PadEvent, PadInput};
+use crate::pads::model::{display_name, is_nintendo, kind_of, nobat_hint};
+use crate::pads::{Battery, Pad, PadBackend, PadEvent, PadInput};
 use evdev::{Device, EventType, FFEffectData, FFEffectKind, FFReplay, FFTrigger};
 use std::fs;
 use std::path::PathBuf;
