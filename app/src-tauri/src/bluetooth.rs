@@ -4,7 +4,8 @@ use std::collections::HashSet;
 use tauri::AppHandle;
 
 pub trait BluetoothBackend {
-    /// "on", "off", "blocked" (chave ou tecla de modo avião do notebook) ou "none" (sem adaptador).
+    /// "on", "off", "blocked" (chave ou tecla de modo avião do notebook), "none" (sem adaptador) ou
+    /// "unknown" (o sistema não informa; a interface manda para as configurações do sistema).
     fn state() -> &'static str;
     /// Liga (libera o rádio e liga o adaptador) ou desliga (o que desconecta todos os aparelhos).
     fn set_power(on: bool) -> Result<(), String>;
