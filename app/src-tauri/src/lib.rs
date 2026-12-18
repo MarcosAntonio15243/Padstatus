@@ -9,9 +9,10 @@ mod store;
 mod tray;
 mod wayland;
 
+use bluetooth::BluetoothBackend;
 use diag::DiagBackend;
 use pads::{Battery, Pad, PadBackend};
-use platform::{Diag, Pads};
+use platform::{Bluetooth, Diag, Pads};
 use i18n::{pad_name, tr};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -60,7 +61,7 @@ pub struct Live {
     shortcut_mode: &'static str,
     /// Início com o sistema ligado (arquivo de autostart presente).
     autostart: bool,
-    /// Estado do Bluetooth do PC (bluetooth::state), lido a cada volta do poll.
+    /// Estado do Bluetooth do PC (BluetoothBackend::state), lido a cada volta do poll.
     bluetooth: &'static str,
     /// Quando a tela de carregamento apareceu; None depois que ela fecha (ou se não abriu).
     splash_at: Option<Instant>,
@@ -195,7 +196,7 @@ fn fire(app: &AppHandle, a: Alert, mode: &str) {
 fn poll(app: &AppHandle) {
     let shared = app.state::<Arc<Shared>>().inner().clone();
     let pads = pads::scan();
-    let bt = bluetooth::state();
+    let bt = Bluetooth::state();
     let t = now();
     let mut new_readers = Vec::new();
     let mut alerts = Vec::new();
@@ -354,12 +355,12 @@ async fn vibrate(app: AppHandle, id: String) -> Result<(), String> {
 async fn disconnect(app: AppHandle, id: String) -> Result<(), String> {
     let pad = find_pad(&app, &id)?;
     let mac = pad.mac.filter(|_| pad.bus == "bluetooth").ok_or_else(|| tr("bt_only", &[]))?;
-    blocking(move || bluetooth::disconnect(&mac)).await
+    blocking(move || Bluetooth::disconnect(&mac)).await
 }
 
 #[tauri::command]
 async fn connect(app: AppHandle, mac: String) -> Result<(), String> {
-    blocking(move || bluetooth::connect(&mac, |msg| {
+    blocking(move || Bluetooth::connect(&mac, |msg| {
         let _ = app.emit("pair-status", msg);
     }))
     .await
@@ -370,7 +371,7 @@ async fn forget(app: AppHandle, id: String) -> Result<(), String> {
     let shared = app.state::<Arc<Shared>>().inner().clone();
     let entry = shared.store.lock().unwrap().history.iter().find(|h| h.id == id).cloned();
     if let Some(mac) = entry.as_ref().filter(|h| h.bluetooth).and_then(|h| h.mac.clone()) {
-        blocking(move || bluetooth::forget(&mac)).await?;
+        blocking(move || Bluetooth::forget(&mac)).await?;
     }
     {
         let mut store = shared.store.lock().unwrap();
@@ -385,12 +386,12 @@ async fn forget(app: AppHandle, id: String) -> Result<(), String> {
 
 #[tauri::command]
 fn pair_new(app: AppHandle) {
-    bluetooth::pair_new(app);
+    Bluetooth::pair_new(app);
 }
 
 #[tauri::command]
 fn pair_cancel() {
-    bluetooth::pair_cancel();
+    Bluetooth::pair_cancel();
 }
 
 #[tauri::command]
@@ -480,15 +481,15 @@ fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
 /// Liga ou desliga o Bluetooth do PC. Desligar desconecta todos os aparelhos (a interface confirma antes).
 #[tauri::command]
 async fn set_bluetooth(app: AppHandle, on: bool) -> Result<(), String> {
-    let r = blocking(move || bluetooth::set_power(on)).await;
-    app.state::<Arc<Shared>>().live.lock().unwrap().bluetooth = bluetooth::state();
+    let r = blocking(move || Bluetooth::set_power(on)).await;
+    app.state::<Arc<Shared>>().live.lock().unwrap().bluetooth = Bluetooth::state();
     emit_state(&app);
     r
 }
 
 #[tauri::command]
 fn open_bt_settings() -> Result<(), String> {
-    bluetooth::open_settings()
+    Bluetooth::open_settings()
 }
 
 /// O assistente da primeira abertura terminou (concluído ou pulado): não aparece mais.
@@ -620,7 +621,7 @@ pub fn run() {
                 }
                 shared.live.lock().unwrap().autostart = app.autolaunch().is_enabled().unwrap_or(false);
                 // Históricos gravados antes da marca "bluetooth": vale o que o BlueZ tem pareado.
-                let paired = bluetooth::paired();
+                let paired = Bluetooth::paired();
                 for h in store.history.iter_mut() {
                     if h.mac.as_ref().is_some_and(|m| paired.contains(m)) {
                         h.bluetooth = true;
