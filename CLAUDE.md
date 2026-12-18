@@ -1,5 +1,13 @@
 # PadStatus
 
+## Multiplataforma sempre
+
+- Toda melhoria nasce pronta para o máximo de sistemas suportados (hoje Linux e Windows), não só para o Linux.
+- O que muda entre os sistemas fica atrás de um contrato: `PadBackend`, `BluetoothBackend`, `DiagBackend` e `DesktopBackend`. Cada sistema tem a sua implementação em `platform/<sistema>/`, e `platform/unsupported.rs` cobre os sistemas que ainda não têm uma.
+- A interface decide o que mostrar pelos recursos que a plataforma informa (`features` no estado), nunca pelo nome do sistema.
+- Antes de concluir, os alvos precisam compilar: `cargo build` (Linux) e `cargo check --target x86_64-pc-windows-msvc` (Windows).
+- Objetivo futuro: um pipeline de release (GitHub Actions) que, a cada versão publicada, gere sozinho os pacotes de todos os sistemas suportados (`.deb`, `.rpm`, AppImage, instalador `.exe`...). Mudanças de empacotamento devem manter esse caminho possível.
+
 ## Commits
 
 Use [Conventional Commits](https://www.conventionalcommits.org/):
