@@ -90,6 +90,8 @@ pub struct PadView {
 
 #[derive(Clone, Serialize)]
 struct Snapshot {
+    /// O que a plataforma oferece (a interface esconde o resto).
+    features: platform::Features,
     controllers: Vec<PadView>,
     history: Vec<HistoryEntry>,
     settings: Settings,
@@ -116,6 +118,7 @@ fn snapshot(shared: &Shared) -> Snapshot {
     let store = shared.store.lock().unwrap();
     let live = shared.live.lock().unwrap();
     Snapshot {
+        features: platform::FEATURES,
         controllers: live.views.clone(),
         history: store.history.clone(),
         settings: store.settings.clone(),

@@ -13,4 +13,6 @@ pub trait DesktopBackend {
     fn system_shortcut(app: AppHandle, shortcut: String, description: String) -> bool;
     /// Ajustes das janelas já criadas (ícone...).
     fn setup_windows(app: &AppHandle);
+    /// Idioma do usuário no formato "pt_BR", "fr_FR"; vazio quando o sistema não informa.
+    fn locale() -> String;
 }

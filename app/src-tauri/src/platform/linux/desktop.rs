@@ -33,4 +33,19 @@ impl DesktopBackend for Desktop {
             }
         }
     }
+
+    /// LC_ALL, LC_MESSAGES ou LANG, sem a codificação; vazio em "C"/"POSIX".
+    fn locale() -> String {
+        let raw = ["LC_ALL", "LC_MESSAGES", "LANG"]
+            .iter()
+            .filter_map(|k| std::env::var(k).ok())
+            .find(|v| !v.is_empty())
+            .unwrap_or_default();
+        let code = raw.split(['.', '@']).next().unwrap_or("").to_string();
+        if code == "C" || code == "POSIX" {
+            String::new()
+        } else {
+            code
+        }
+    }
 }

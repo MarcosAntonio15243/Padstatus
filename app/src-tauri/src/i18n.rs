@@ -1,23 +1,15 @@
 // Textos do núcleo (avisos, bandeja, erros) em português, inglês e espanhol. A interface tem os dela em ui/i18n.js.
+use crate::desktop::DesktopBackend;
+use crate::platform::Desktop;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 /// Índice do idioma atual em LANGS.
 static CUR: AtomicU8 = AtomicU8::new(0);
 const LANGS: [&str; 3] = ["pt", "en", "es"];
 
-/// Idioma do sistema (LC_ALL, LC_MESSAGES, LANG) sem a codificação: "pt_BR", "fr_FR"; vazio em "C"/"POSIX".
+/// Idioma do sistema: "pt_BR", "fr_FR"; vazio quando o sistema não informa.
 pub fn system_locale() -> String {
-    let raw = ["LC_ALL", "LC_MESSAGES", "LANG"]
-        .iter()
-        .filter_map(|k| std::env::var(k).ok())
-        .find(|v| !v.is_empty())
-        .unwrap_or_default();
-    let code = raw.split(['.', '@']).next().unwrap_or("").to_string();
-    if code == "C" || code == "POSIX" {
-        String::new()
-    } else {
-        code
-    }
+    Desktop::locale()
 }
 
 /// O idioma do sistema tem tradução no app.

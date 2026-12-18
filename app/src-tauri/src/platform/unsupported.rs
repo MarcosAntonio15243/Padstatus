@@ -9,6 +9,9 @@ use serde::Serialize;
 use std::collections::HashSet;
 use tauri::{AppHandle, Emitter};
 
+pub const FEATURES: crate::platform::Features =
+    crate::platform::Features { bt_pairing: false, bt_power: false, access_rule: false, linux_tips: false };
+
 fn unsupported() -> String {
     tr("unsupported", &[])
 }
@@ -141,4 +144,8 @@ impl DesktopBackend for Desktop {
     }
 
     fn setup_windows(_: &AppHandle) {}
+
+    fn locale() -> String {
+        String::new()
+    }
 }
