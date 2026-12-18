@@ -1,18 +1,26 @@
-// Texto de diagnóstico para pedir suporte a um controle: sistema, sessão e o que o kernel informa de cada
-// dispositivo de entrada que parece um controle (reconhecido ou não). Endereços MAC saem mascarados.
-use crate::devices::{has_bit, hex, kind_of, read, ABS_X, BTN_GAMEPAD};
+// Texto de diagnóstico para pedir suporte a um controle: app, sistema, sessão e o que o sistema informa de cada
+// dispositivo que parece um controle (reconhecido ou não). Endereços MAC saem mascarados.
+use crate::platform::Diag;
 use std::fmt::Write;
-use std::fs;
-use std::path::Path;
 
-const BTN_JOYSTICK: usize = 0x120;
-const BTN_LAST: usize = 0x13f;
-const UDEV_RULES: [&str; 3] =
-    ["/etc/udev/rules.d/70-padstatus.rules", "/usr/lib/udev/rules.d/70-padstatus.rules", "/lib/udev/rules.d/70-padstatus.rules"];
 /// Repositório onde os problemas são reportados. Enquanto for None, o botão Reportar avisa que falta configurar.
 pub const REPO: Option<&str> = Some("https://github.com/MarcosAntonio15243/Padstatus");
 /// O GitHub recusa endereços muito longos; o diagnóstico é cortado para caber (o completo vai para a área de transferência).
 const MAX_URL: usize = 7500;
+
+/// O que cada sistema informa no diagnóstico e como ele libera o acesso aos controles.
+pub trait DiagBackend {
+    /// Nome e versão do sistema ("Ubuntu 24.04 · kernel 6.8.0").
+    fn os() -> String;
+    /// Sessão gráfica ("x11 · X-Cinnamon").
+    fn session() -> String;
+    /// Linha sobre o acesso à entrada dos controles ("udev rule: /etc/...").
+    fn access() -> String;
+    /// Um bloco por dispositivo que parece um controle, cada um começando com uma linha em branco.
+    fn devices() -> String;
+    /// Botão "Permitir acesso": libera a leitura dos controles para o usuário.
+    fn grant_access() -> Result<(), String>;
+}
 
 pub struct Context<'a> {
     pub version: String,
@@ -23,97 +31,14 @@ pub struct Context<'a> {
 
 pub fn report(cx: &Context) -> String {
     let mut out = String::new();
-    let env = |k: &str| std::env::var(k).unwrap_or_else(|_| "-".into());
-    let os = read(Path::new("/etc/os-release"))
-        .and_then(|s| s.lines().find_map(|l| l.strip_prefix("PRETTY_NAME=").map(|v| v.trim_matches('"').to_string())))
-        .unwrap_or_else(|| std::env::consts::OS.into());
-    let kernel = read(Path::new("/proc/sys/kernel/osrelease")).unwrap_or_default();
-    let udev = UDEV_RULES.iter().find(|p| Path::new(p).exists()).copied().unwrap_or("missing");
-
     let _ = writeln!(out, "PadStatus diagnostic");
     let _ = writeln!(out, "app: {}{}", cx.version, if cfg!(debug_assertions) { " (debug)" } else { "" });
-    let _ = writeln!(out, "os: {os} · kernel {kernel} · {}", std::env::consts::ARCH);
-    let _ = writeln!(
-        out,
-        "session: {} · {} · shortcut: {}",
-        env("XDG_SESSION_TYPE"),
-        env("XDG_CURRENT_DESKTOP"),
-        cx.shortcut_mode
-    );
+    let _ = writeln!(out, "os: {} · {}", Diag::os(), std::env::consts::ARCH);
+    let _ = writeln!(out, "session: {} · shortcut: {}", Diag::session(), cx.shortcut_mode);
     let _ = writeln!(out, "language: {} (system {})", cx.lang, crate::i18n::system_locale());
     let _ = writeln!(out, "bluetooth: {}", cx.bluetooth);
-    let _ = writeln!(out, "udev rule: {udev}");
-
-    let mut nodes: Vec<_> = fs::read_dir("/sys/class/input")
-        .map(|d| d.flatten().map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.starts_with("event")).collect())
-        .unwrap_or_default();
-    nodes.sort_by_key(|n| n[5..].parse::<u32>().unwrap_or(0));
-    let mut found = 0;
-    for node in nodes {
-        let input = Path::new("/sys/class/input").join(&node).join("device");
-        let name = read(&input.join("name")).unwrap_or_default();
-        let keys = read(&input.join("capabilities/key")).unwrap_or_default();
-        let abs = read(&input.join("capabilities/abs")).unwrap_or_default();
-        let lower = name.to_lowercase();
-        let joyish = (BTN_JOYSTICK..=BTN_LAST).any(|b| has_bit(&keys, b));
-        if !joyish && !["controller", "gamepad", "joystick"].iter().any(|w| lower.contains(w)) {
-            continue;
-        }
-        found += 1;
-        let hid = fs::canonicalize(input.join("device")).ok();
-        let driver = hid
-            .as_ref()
-            .and_then(|h| fs::read_link(h.join("driver")).ok())
-            .and_then(|d| d.file_name().map(|n| n.to_string_lossy().to_string()))
-            .unwrap_or_else(|| "-".into());
-        let (vendor, product) = (hex(&input.join("id/vendor")), hex(&input.join("id/product")));
-        let _ = writeln!(out, "\n== {node} · \"{name}\"");
-        let _ = writeln!(
-            out,
-            "id: bus {:04x} vendor {vendor:04x} product {product:04x} version {:04x}",
-            hex(&input.join("id/bustype")),
-            hex(&input.join("id/version"))
-        );
-        let _ = writeln!(out, "driver: {driver} · uniq: {}", read(&input.join("uniq")).filter(|u| !u.is_empty()).unwrap_or("-".into()));
-        if name.ends_with("Motion Sensors") {
-            let _ = writeln!(out, "padstatus: motion sensors of a controller");
-            continue;
-        }
-        let status = if has_bit(&keys, BTN_GAMEPAD) && has_bit(&abs, ABS_X) {
-            format!("recognized as {}", kind_of(vendor, product, &name))
-        } else if !has_bit(&keys, BTN_GAMEPAD) {
-            "not recognized (no BTN_GAMEPAD)".into()
-        } else {
-            "not recognized (no ABS_X)".into()
-        };
-        let readable = fs::File::open(Path::new("/dev/input").join(&node)).is_ok();
-        let _ = writeln!(out, "padstatus: {status} · input readable: {}", if readable { "yes" } else { "no" });
-        let _ = writeln!(out, "caps key: {keys}");
-        let _ = writeln!(out, "caps abs: {abs}");
-        let _ = writeln!(out, "caps ff: {}", read(&input.join("capabilities/ff")).unwrap_or_default());
-        let Some(hid) = hid else { continue };
-        let supplies: Vec<_> = fs::read_dir(hid.join("power_supply")).map(|d| d.flatten().map(|e| e.path()).collect()).unwrap_or_default();
-        if supplies.is_empty() {
-            let _ = writeln!(out, "battery: none in sysfs");
-        }
-        for dir in supplies {
-            let fields: Vec<String> = ["type", "scope", "status", "capacity", "capacity_level"]
-                .iter()
-                .filter_map(|f| read(&dir.join(f)).map(|v| format!("{f}={v}")))
-                .collect();
-            let label = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-            let _ = writeln!(out, "battery ({label}): {}", fields.join(" "));
-        }
-        let leds: Vec<String> = fs::read_dir(hid.join("leds"))
-            .map(|d| d.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect())
-            .unwrap_or_default();
-        if !leds.is_empty() {
-            let _ = writeln!(out, "leds: {}", leds.join(", "));
-        }
-    }
-    if found == 0 {
-        let _ = writeln!(out, "\nno controller-like input devices found");
-    }
+    let _ = writeln!(out, "{}", Diag::access());
+    out.push_str(&Diag::devices());
     mask_macs(&out)
 }
 
@@ -183,29 +108,5 @@ mod tests {
         let r = report(&Context { version: "0.0.0".into(), lang: "pt", shortcut_mode: "keyboard", bluetooth: "on" });
         println!("{r}");
         assert!(r.starts_with("PadStatus diagnostic\napp: 0.0.0"));
-    }
-}
-
-/// Instala a regra udev em /etc pelo pkexec (pede a senha do administrador) e recarrega o udev.
-/// É o caminho da AppImage, que não tem instalador; no .deb e no .rpm a regra já vem no pacote.
-pub fn install_rule() -> Result<(), String> {
-    let tmp = std::env::temp_dir().join("70-padstatus.rules");
-    fs::write(&tmp, include_str!("../../../packaging/70-padstatus.rules")).map_err(|e| e.to_string())?;
-    let status = std::process::Command::new("pkexec")
-        .args([
-            "sh",
-            "-c",
-            "install -m 644 \"$1\" /etc/udev/rules.d/70-padstatus.rules && udevadm control --reload \
-             && udevadm trigger --subsystem-match=input",
-            "sh",
-        ])
-        .arg(&tmp)
-        .status();
-    let _ = fs::remove_file(&tmp);
-    match status {
-        Ok(s) if s.success() => Ok(()),
-        // 126: o usuário cancelou a senha; 127: sem permissão.
-        Ok(_) => Err(crate::i18n::tr("rule_failed", &[])),
-        Err(_) => Err(crate::i18n::tr("rule_no_pkexec", &[])),
     }
 }

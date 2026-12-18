@@ -1,14 +1,17 @@
 mod bluetooth;
-mod devices;
 mod diag;
 mod i18n;
 mod input;
 mod overlay;
+mod pads;
+mod platform;
 mod store;
 mod tray;
 mod wayland;
 
-use devices::{Battery, Pad};
+use diag::DiagBackend;
+use pads::{Battery, Pad, PadBackend};
+use platform::{Diag, Pads};
 use i18n::{pad_name, tr};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -101,10 +104,10 @@ struct Snapshot {
 }
 
 struct Alert {
-    id: String,
+    pad: Pad,
     msg: String,
-    vibrate: Option<std::path::PathBuf>,
-    blink: Option<std::path::PathBuf>,
+    vibrate: bool,
+    blink: bool,
 }
 
 fn snapshot(shared: &Shared) -> Snapshot {
@@ -170,12 +173,7 @@ fn check_alert(live: &mut Live, store: &Store, pad: &Pad, view: &PadView, b: &Ba
     } else if b.pct < s.high {
         flags.1 = false;
     }
-    msg.map(|msg| Alert {
-        id: pad.id.clone(),
-        msg,
-        vibrate: (ps.vibrate && pad.rumble).then(|| pad.event.clone()),
-        blink: if ps.blink { pad.led.clone() } else { None },
-    })
+    msg.map(|msg| Alert { pad: pad.clone(), msg, vibrate: ps.vibrate && pad.rumble, blink: ps.blink && pad.light })
 }
 
 fn fire(app: &AppHandle, a: Alert, mode: &str) {
@@ -183,19 +181,20 @@ fn fire(app: &AppHandle, a: Alert, mode: &str) {
         let _ = app.notification().builder().title("PadStatus").body(&a.msg).show();
     }
     if mode != "notification" {
-        overlay::show(app, Some((a.id.clone(), a.msg.clone())));
+        overlay::show(app, Some((a.pad.id.clone(), a.msg)));
     }
-    if let Some(path) = a.vibrate {
-        thread::spawn(move || input::rumble(&path, 500));
+    if a.blink {
+        let pad = a.pad.clone();
+        thread::spawn(move || Pads::blink(&pad));
     }
-    if let Some(led) = a.blink {
-        devices::blink(led);
+    if a.vibrate {
+        thread::spawn(move || Pads::rumble(&a.pad, 500));
     }
 }
 
 fn poll(app: &AppHandle) {
     let shared = app.state::<Arc<Shared>>().inner().clone();
-    let pads = devices::scan();
+    let pads = pads::scan();
     let bt = bluetooth::state();
     let t = now();
     let mut new_readers = Vec::new();
@@ -208,7 +207,7 @@ fn poll(app: &AppHandle) {
         let mut views = Vec::new();
 
         for pad in &pads {
-            let b = devices::battery(&pad.hid);
+            let b = Pads::battery(pad);
             let since = *live.since.entry(pad.id.clone()).or_insert(t);
 
             let full_discharging = b.as_ref().is_some_and(|b| b.pct >= 100 && b.status == "discharging");
@@ -237,7 +236,7 @@ fn poll(app: &AppHandle) {
                 since,
                 input_ok: live.input_ok.get(&pad.id).copied(),
                 rumble: pad.rumble,
-                light: pad.led.is_some(),
+                light: pad.light,
                 nobat: pad.nobat.map(String::from),
             };
 
@@ -348,7 +347,7 @@ async fn vibrate(app: AppHandle, id: String) -> Result<(), String> {
     if !pad.rumble {
         return Err(tr("no_rumble", &[]));
     }
-    blocking(move || input::rumble(&pad.event, 400)).await
+    blocking(move || Pads::rumble(&pad, 400)).await
 }
 
 #[tauri::command]
@@ -541,7 +540,7 @@ fn report_issue(app: AppHandle) -> Result<(), String> {
 /// Botão "Permitir acesso" da tela do controle, quando os botões não podem ser lidos.
 #[tauri::command]
 async fn install_access_rule() -> Result<(), String> {
-    diag::install_rule()
+    blocking(Diag::grant_access).await
 }
 
 #[tauri::command]
