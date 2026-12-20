@@ -14,9 +14,9 @@ Os pacotes ficam na página de [Releases](https://github.com/MarcosAntonio15243/
 
 ### Linux
 
-- **Debian, Ubuntu e derivados:** baixe o `.deb` e instale com `sudo apt install ./PadStatus_*.deb`.
-- **Fedora, openSUSE e derivados:** baixe o `.rpm` e instale com `sudo dnf install ./PadStatus-*.rpm`.
-- **Outras distribuições:** baixe a `.AppImage`, dê permissão de execução (`chmod +x PadStatus_*.AppImage`) e abra. Na primeira vez, se os botões do controle não acenderem no desenho, clique em **Permitir acesso** na tela do controle: o app pede a senha do administrador para instalar a regra de acesso (o `.deb` e o `.rpm` já instalam).
+- **Debian, Ubuntu e derivados:** baixe o `.deb` e instale com `sudo apt install ./padstatus_*.deb`.
+- **Fedora, openSUSE e derivados:** baixe o `.rpm` e instale com `sudo dnf install ./padstatus-*.rpm`.
+- **Outras distribuições:** baixe a `.AppImage`, dê permissão de execução (`chmod +x padstatus_*.AppImage`) e abra. Na primeira vez, se os botões do controle não acenderem no desenho, clique em **Permitir acesso** na tela do controle: o app pede a senha do administrador para instalar a regra de acesso (o `.deb` e o `.rpm` já instalam).
 
 No Wayland o app roda pelo XWayland (para o overlay se posicionar). O atalho de teclado usa o portal GlobalShortcuts quando o ambiente tem (KDE, GNOME 48+, Hyprland); onde não tem, crie um atalho do sistema para `padstatus --overlay`. A combinação de botões no controle funciona em qualquer caso.
 

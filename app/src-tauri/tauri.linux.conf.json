@@ -1,5 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
+  "productName": "padstatus",
   "bundle": {
     "targets": [
       "deb",
@@ -12,14 +13,16 @@
           "/usr/lib/udev/rules.d/70-padstatus.rules": "../../packaging/70-padstatus.rules"
         },
         "postInstallScript": "../../packaging/postinst",
-        "postRemoveScript": "../../packaging/postrm"
+        "postRemoveScript": "../../packaging/postrm",
+        "desktopTemplate": "../../packaging/padstatus.desktop"
       },
       "rpm": {
         "files": {
           "/usr/lib/udev/rules.d/70-padstatus.rules": "../../packaging/70-padstatus.rules"
         },
         "postInstallScript": "../../packaging/postinst",
-        "postRemoveScript": "../../packaging/postrm"
+        "postRemoveScript": "../../packaging/postrm",
+        "desktopTemplate": "../../packaging/padstatus.desktop"
       }
     }
   }
