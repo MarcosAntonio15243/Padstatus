@@ -56,8 +56,8 @@ export function Download() {
     { id: 'windows', label: 'Windows', icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{MONITOR}</svg> },
   ];
   const linux = pick === 'linux';
-  const live = phone || linux;
-  const label = phone ? (linkDone ? 'Link copied' : 'Send to my PC') : linux ? 'Download for Linux' : 'Windows · coming soon';
+  const live = phone || pick !== null;
+  const label = phone ? (linkDone ? 'Link copied' : 'Send to my PC') : linux ? 'Download for Linux' : 'Download for Windows';
   const note = 'relative max-w-full rounded-xl bg-white/80 px-3 py-1.5 text-[.9rem] leading-[1.45] text-subtle backdrop-blur-sm md:text-[.92rem]';
 
   return (
@@ -94,7 +94,7 @@ export function Download() {
             </button>
           ))}
           {/* Fixed width from the tablet up: switching platforms never resizes the card. */}
-          <a href={phone ? undefined : linux ? RELEASES : undefined} aria-disabled={!live} role={phone ? 'button' : undefined} tabIndex={phone ? 0 : undefined}
+          <a href={phone ? undefined : RELEASES} aria-disabled={!live} role={phone ? 'button' : undefined} tabIndex={phone ? 0 : undefined}
             onClick={phone ? send : undefined} onKeyDown={phone ? (e) => e.key === 'Enter' && send() : undefined}
             className={`relative flex min-h-[50px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl text-[15px] font-bold whitespace-nowrap transition-colors max-[339px]:basis-full md:w-[260px] md:flex-none md:rounded-[13px] md:text-[17px] ${live ? 'btn-primary hover:bg-brand-dark' : 'cursor-not-allowed bg-[#d9dde4] text-subtle'}`}>
             {phone && <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" /></svg>}
@@ -108,7 +108,7 @@ export function Download() {
         <div className="relative grid w-full grid-cols-[minmax(0,1fr)]">
           <motion.div className="col-start-1 row-start-1 flex w-full flex-col items-center gap-4 md:gap-[1.2rem]" aria-hidden={!linux} inert={!linux}
             initial={false} animate={{ opacity: linux ? 1 : 0, y: linux ? 0 : -8 }} transition={{ duration: 0.25 }}>
-            <span className={note}>v{VERSION} · .deb for Ubuntu, Debian, Mint and Pop!_OS</span>
+            <span className={note}>v{VERSION} · .deb for Ubuntu, Debian and Mint, .rpm for Fedora, AppImage for the rest</span>
             {/* The command scrolls sideways; the copy button stays on the right. */}
             <div className="flex w-full max-w-[460px] items-center gap-1 rounded-xl bg-[#f3f5f8] py-[3px] pr-[3px] pl-3 shadow-[inset_0_1px_3px_rgba(16,24,40,.08)]">
               <code className="min-w-0 flex-1 overflow-x-auto py-2 text-left font-mono text-[.85rem] whitespace-nowrap [mask-image:linear-gradient(90deg,#000_85%,transparent_100%)] md:text-[.9rem]">{APT}</code>
@@ -121,7 +121,7 @@ export function Download() {
           </motion.div>
           <motion.div className="col-start-1 row-start-1 flex w-full flex-col items-center" aria-hidden={pick !== 'windows'} inert={pick !== 'windows'}
             initial={false} animate={{ opacity: pick === 'windows' ? 1 : 0, y: pick === 'windows' ? 0 : 8 }} transition={{ duration: 0.25 }}>
-            <span className={note}>In final testing. Watch the GitHub releases{phone ? '.' : <>, or <button className="cursor-pointer font-semibold text-brand" onClick={() => setPick('linux')}>get the Linux version</button>.</>}</span>
+            <span className={note}>v{VERSION} · installer for Windows 10 and 11, no administrator needed. Updates arrive inside the app.</span>
           </motion.div>
           {phone && (
             <motion.div className="col-start-1 row-start-1 flex w-full flex-col items-center" aria-hidden={pick !== null} inert={pick !== null}
