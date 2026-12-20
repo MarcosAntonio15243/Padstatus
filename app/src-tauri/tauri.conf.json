@@ -62,7 +62,9 @@
         "base-uri": "'none'",
         "form-action": "'none'"
       },
-      "dangerousDisableAssetCspModification": ["style-src"]
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ]
     }
   },
   "bundle": {
@@ -77,5 +79,16 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ4RTJGNDk0N0JGRTQ2Q0QKUldUTlJ2NTdsUFRpU09xaUxzbW91QmFtT2FMR2xRNm5wdk01SmxwNmI5bVFQVHNyTE9SV2lHM24K",
+      "endpoints": [
+        "https://github.com/MarcosAntonio15243/Padstatus/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
