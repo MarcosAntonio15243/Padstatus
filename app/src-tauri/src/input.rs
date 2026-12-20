@@ -4,11 +4,11 @@ use crate::pads::{Pad, PadBackend, PadEvent, PadInput};
 use crate::platform::Pads;
 use crate::{overlay, Shared};
 use serde::Serialize;
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 
 /// Nomes dos lados dos gatilhos e analógicos na interface.
@@ -20,6 +20,9 @@ const TRIGGER_STEP: f32 = 0.02;
 const STICK_STEP: f32 = 0.004;
 /// Quanto a combinação precisa ficar segurada para mostrar o overlay.
 const COMBO_HOLD: Duration = Duration::from_millis(500);
+/// Os botões da combinação precisam descer juntos, dentro deste intervalo. Um botão que ficou marcado como apertado
+/// (um aviso de soltar perdido) não transforma cada toque no outro botão, durante o jogo, num overlay.
+const COMBO_WINDOW: Duration = Duration::from_secs(1);
 /// Espera antes de olhar o sensor de movimento, para ele já ter dado a primeira leitura.
 const MOTION_CHECK_DELAY: Duration = Duration::from_secs(2);
 
@@ -84,7 +87,8 @@ struct Reader {
     /// Última posição avisada de cada analógico.
     sent: [f32; 4],
     triggers: [f32; 2],
-    pressed: HashSet<&'static str>,
+    /// Botões apertados e quando desceram.
+    pressed: HashMap<&'static str, Instant>,
     combo_held: bool,
     /// Muda a cada vez que a combinação começa ou termina; o aviso atrasado só vale se ela não mudou.
     combo_gen: Arc<AtomicU64>,
@@ -100,7 +104,7 @@ impl Reader {
             sticks,
             sent: sticks,
             triggers: [0.0; 2],
-            pressed: HashSet::new(),
+            pressed: HashMap::new(),
             combo_held: false,
             combo_gen: Arc::new(AtomicU64::new(0)),
         };
@@ -157,17 +161,33 @@ impl Reader {
 
     fn send_buttons(&mut self, changed: Vec<(&'static str, bool)>) {
         for (name, down) in changed {
-            let changed = if down { self.pressed.insert(name) } else { self.pressed.remove(name) };
+            // Um aviso repetido de "apertado" não muda a hora em que o botão desceu.
+            let changed = if down {
+                let new = !self.pressed.contains_key(name);
+                if new {
+                    self.pressed.insert(name, Instant::now());
+                }
+                new
+            } else {
+                self.pressed.remove(name).is_some()
+            };
             if changed {
                 let _ = self.app.emit("pad-button", ButtonMsg { id: self.id.clone(), button: name, pressed: down });
             }
         }
     }
 
-    /// Combinação segurada por COMBO_HOLD mostra o overlay.
+    /// Combinação apertada junta (COMBO_WINDOW) e segurada por COMBO_HOLD mostra o overlay.
     fn check_combo(&mut self) {
         let combo = self.shared.store.lock().unwrap().settings.combo.clone();
-        let all = !combo.is_empty() && combo.iter().all(|c| self.pressed.contains(c.as_str()));
+        let times: Option<Vec<Instant>> = combo.iter().map(|c| self.pressed.get(c.as_str()).copied()).collect();
+        let all = match times {
+            Some(t) if !t.is_empty() => {
+                let (first, last) = (t.iter().min().unwrap(), t.iter().max().unwrap());
+                last.duration_since(*first) <= COMBO_WINDOW
+            }
+            _ => false,
+        };
         if all == self.combo_held {
             return;
         }
