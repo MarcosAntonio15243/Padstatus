@@ -538,6 +538,12 @@ fn report_issue(app: AppHandle) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
+/// Botão "Permitir acesso" da tela do controle, quando os botões não podem ser lidos.
+#[tauri::command]
+async fn install_access_rule() -> Result<(), String> {
+    diag::install_rule()
+}
+
 #[tauri::command]
 fn show_overlay(app: AppHandle) {
     overlay::show(&app, None);
@@ -590,6 +596,7 @@ pub fn run() {
             finish_setup,
             get_diagnostic,
             report_issue,
+            install_access_rule,
             show_overlay
         ])
         .on_window_event(|window, event| {

@@ -1,8 +1,9 @@
 #!/bin/sh
 # Descarrega a regra udev e apaga o atalho de início com o sistema, que apontaria para um binário que não existe mais.
+# No .deb o $1 é remove/purge; no .rpm é 0 (na atualização é 1, e aí não se apaga nada).
 set -e
 case "$1" in
-    remove|purge)
+    remove|purge|0)
         if command -v udevadm >/dev/null 2>&1; then
             udevadm control --reload || true
         fi

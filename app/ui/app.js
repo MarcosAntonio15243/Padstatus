@@ -366,6 +366,7 @@ function bind() {
   const hint = document.querySelector('#v-detalhes .hint');
   hint.textContent = current.connected && current.input_ok === false ? t('hintNoAccess')
     : MODELS[current.kind] && current.kind !== 'generic' ? t('hintPress') : t('hintGeneric');
+  document.getElementById('allow-access').hidden = !(current.connected && current.input_ok === false);
   if (!current.connected) { document.getElementById('l2v').textContent = '0%'; document.getElementById('r2v').textContent = '0%'; }
   bindAlerts();
   bindConfig();
@@ -437,6 +438,10 @@ function reportIssue() {
   diagnostic().then((txt) => navigator.clipboard.writeText(txt)).catch(() => {})
     .then(() => (T ? invoke('report_issue') : Promise.reject(t('reportBrowser'))))
     .then(() => toast(t('reportOpened'))).catch(toast);
+}
+// Sem acesso aos botões (AppImage, ou regra apagada): instala a regra udev pedindo a senha do administrador.
+function allowAccess() {
+  (T ? invoke('install_access_rule') : Promise.reject(t('reportBrowser'))).then(() => toast(t('accessDone'))).catch(toast);
 }
 function toggleDiagnostic() {
   const pre = document.getElementById('diag-text'), btn = document.getElementById('diag-show');

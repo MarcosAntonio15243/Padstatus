@@ -168,6 +168,16 @@ fn text(key: &str) -> (&'static str, &'static str, &'static str) {
             "The address for reports hasn't been set up yet",
             "La dirección para reportar aún no fue configurada",
         ),
+        "rule_failed" => (
+            "Não deu para instalar a regra de acesso",
+            "Couldn't install the access rule",
+            "No se pudo instalar la regla de acceso",
+        ),
+        "rule_no_pkexec" => (
+            "Falta o pkexec para pedir a senha: instale packaging/70-padstatus.rules à mão",
+            "pkexec is missing to ask for the password: install packaging/70-padstatus.rules by hand",
+            "Falta pkexec para pedir la contraseña: instala packaging/70-padstatus.rules a mano",
+        ),
         "autostart_dev" => (
             "Iniciar com o sistema só funciona no app instalado",
             "Start with the system only works in the installed app",

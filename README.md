@@ -1,10 +1,32 @@
 # PadStatus
 
-Acompanha os controles conectados ao PC (Linux): bateria, histórico, botões em 3D, avisos de 10% e 90% e overlay no jogo. Em português, inglês e espanhol.
+Acompanha os controles conectados ao PC: bateria, histórico, botões em 3D, avisos de 10% e 90% e overlay no jogo. Em português, inglês e espanhol.
+
+![Tela de detalhes do controle](docs/screenshots/details.png)
+
+| Avisos de bateria | Teste de drift |
+|---|---|
+| ![Avisos](docs/screenshots/alerts.png) | ![Drift](docs/screenshots/drift.png) |
+
+## Instalar
+
+Os pacotes ficam na página de [Releases](https://github.com/MarcosAntonio15243/Padstatus/releases).
+
+### Linux
+
+- **Debian, Ubuntu e derivados:** baixe o `.deb` e instale com `sudo apt install ./PadStatus_*.deb`.
+- **Fedora, openSUSE e derivados:** baixe o `.rpm` e instale com `sudo dnf install ./PadStatus-*.rpm`.
+- **Outras distribuições:** baixe a `.AppImage`, dê permissão de execução (`chmod +x PadStatus_*.AppImage`) e abra. Na primeira vez, se os botões do controle não acenderem no desenho, clique em **Permitir acesso** na tela do controle: o app pede a senha do administrador para instalar a regra de acesso (o `.deb` e o `.rpm` já instalam).
 
 No Wayland o app roda pelo XWayland (para o overlay se posicionar). O atalho de teclado usa o portal GlobalShortcuts quando o ambiente tem (KDE, GNOME 48+, Hyprland); onde não tem, crie um atalho do sistema para `padstatus --overlay`. A combinação de botões no controle funciona em qualquer caso.
 
-## Preparar a máquina (uma vez)
+### Windows
+
+Em desenvolvimento.
+
+## Desenvolvimento
+
+### Preparar a máquina (Linux, uma vez)
 
 ```bash
 sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev pkg-config
@@ -12,7 +34,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 sudo cp packaging/70-padstatus.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
 ```
 
-## Rodar
+### Rodar
 
 Pelo npm (compila o núcleo em Rust e abre o app):
 
@@ -36,21 +58,21 @@ Prévia só da interface no navegador, com dados de exemplo (sem controles de ve
 python3 -m http.server 5178 --directory app/ui
 ```
 
-## Testes
+### Testes
 
 ```bash
 cd app/src-tauri && cargo test --lib
 ```
 
-## Empacotar
+### Empacotar
 
 ```bash
-cd app && npm run build    # gera o .deb em app/src-tauri/target/release/bundle/deb
+cd app && npm run build    # gera .deb, .rpm e AppImage em app/src-tauri/target/release/bundle/
 ```
 
-## Modelos 3D
+### Modelos 3D
 
-Os arquivos em `app/ui/models/` são gerados; as fontes ficam em `models3d/` e no download do Sketchfab.
+Os arquivos em `app/ui/models/` são gerados. As fontes não vão no repositório: o DualSense e o Xbox vêm do [3DControllerModels](https://github.com/CasperH2O/3DControllerModels) (baixe para `models3d/`) e o DS4 do Sketchfab (ver Créditos).
 
 ```bash
 python3 tools/pack_obj.py models3d/DualSense app/ui/models/ds5.bin --plain Special
@@ -58,7 +80,7 @@ python3 tools/pack_obj.py models3d/XBOXOne app/ui/models/xbox.bin --plain Specia
 python3 tools/ds4_glb.py ~/Downloads/dualshock_4_playstation_controller.glb app/ui/models/ds4.glb
 ```
 
-## Onde está cada coisa
+### Onde está cada coisa
 
 | Caminho | O quê |
 |---|---|
@@ -77,7 +99,7 @@ python3 tools/ds4_glb.py ~/Downloads/dualshock_4_playstation_controller.glb app/
 | `tools/ds4_glb.py` | gera `app/ui/models/ds4.glb` a partir do modelo do Sketchfab (ver Créditos), com texturas em WebP/JPEG |
 | `app/src-tauri/tauri.conf.json` | janelas, CSP e empacotamento |
 
-Configurações e histórico: `~/.config/padstatus/state.json`.
+Configurações e histórico: `~/.config/padstatus/state.json` (Linux).
 
 ## Créditos
 

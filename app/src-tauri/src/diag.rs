@@ -10,8 +10,7 @@ const BTN_LAST: usize = 0x13f;
 const UDEV_RULES: [&str; 3] =
     ["/etc/udev/rules.d/70-padstatus.rules", "/usr/lib/udev/rules.d/70-padstatus.rules", "/lib/udev/rules.d/70-padstatus.rules"];
 /// Repositório onde os problemas são reportados. Enquanto for None, o botão Reportar avisa que falta configurar.
-/// Ex.: Some("https://github.com/usuario/padstatus")
-pub const REPO: Option<&str> = None;
+pub const REPO: Option<&str> = Some("https://github.com/MarcosAntonio15243/Padstatus");
 /// O GitHub recusa endereços muito longos; o diagnóstico é cortado para caber (o completo vai para a área de transferência).
 const MAX_URL: usize = 7500;
 
@@ -184,5 +183,29 @@ mod tests {
         let r = report(&Context { version: "0.0.0".into(), lang: "pt", shortcut_mode: "keyboard", bluetooth: "on" });
         println!("{r}");
         assert!(r.starts_with("PadStatus diagnostic\napp: 0.0.0"));
+    }
+}
+
+/// Instala a regra udev em /etc pelo pkexec (pede a senha do administrador) e recarrega o udev.
+/// É o caminho da AppImage, que não tem instalador; no .deb e no .rpm a regra já vem no pacote.
+pub fn install_rule() -> Result<(), String> {
+    let tmp = std::env::temp_dir().join("70-padstatus.rules");
+    fs::write(&tmp, include_str!("../../../packaging/70-padstatus.rules")).map_err(|e| e.to_string())?;
+    let status = std::process::Command::new("pkexec")
+        .args([
+            "sh",
+            "-c",
+            "install -m 644 \"$1\" /etc/udev/rules.d/70-padstatus.rules && udevadm control --reload \
+             && udevadm trigger --subsystem-match=input",
+            "sh",
+        ])
+        .arg(&tmp)
+        .status();
+    let _ = fs::remove_file(&tmp);
+    match status {
+        Ok(s) if s.success() => Ok(()),
+        // 126: o usuário cancelou a senha; 127: sem permissão.
+        Ok(_) => Err(crate::i18n::tr("rule_failed", &[])),
+        Err(_) => Err(crate::i18n::tr("rule_no_pkexec", &[])),
     }
 }
