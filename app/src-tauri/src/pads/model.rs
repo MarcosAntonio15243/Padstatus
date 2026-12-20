@@ -19,6 +19,12 @@ pub fn kind_of(vendor: u16, product: u16, name: &str) -> &'static str {
                 "ds4"
             } else if n.contains("xbox") || n.contains("x-box") {
                 "xbox"
+            } else if n.starts_with("joy-con (l)") {
+                "joycon-l"
+            } else if n.starts_with("joy-con (r)") {
+                "joycon-r"
+            } else if n == "pro controller" {
+                "switch"
             } else {
                 "generic"
             }

@@ -57,5 +57,7 @@ impl BluetoothBackend for Bluetooth {
         let _ = app.emit("pair-done", PairDone { ok: false, message: result.err().unwrap_or_else(unsupported) });
     }
 
+    fn pair_pick(_: &str) {}
+
     fn pair_cancel() {}
 }

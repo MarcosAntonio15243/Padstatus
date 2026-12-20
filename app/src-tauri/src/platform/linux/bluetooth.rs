@@ -7,7 +7,7 @@ use std::fs;
 use std::io::Write;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 use serde::Serialize;
@@ -18,8 +18,9 @@ use zbus::zvariant::{OwnedObjectPath, OwnedValue};
 const POLL: Duration = Duration::from_secs(1);
 /// Tempo para o controle aparecer na busca ao parear de novo um aparelho já conhecido.
 const REAPPEAR_TIMEOUT: Duration = Duration::from_secs(20);
-/// Quanto "Parear controle" procura por um controle em modo de pareamento.
+/// Quanto "Parear controle" procura enquanto nenhum aparelho aparece, e o limite com a lista aberta.
 const SEARCH_TIMEOUT: Duration = Duration::from_secs(30);
+const PICK_TIMEOUT: Duration = Duration::from_secs(180);
 /// Depois de parear: tempo total para a conexão firmar, e quanto tempo conectado conta como firme.
 const SETTLE_TIMEOUT: Duration = Duration::from_secs(40);
 const SETTLE_STABLE: Duration = Duration::from_secs(6);
@@ -41,8 +42,8 @@ struct Dev {
     name: String,
     paired: bool,
     connected: bool,
-    /// Só aparece enquanto o aparelho é visto na busca.
-    rssi: bool,
+    /// Força do sinal (dBm): só aparece enquanto o aparelho é visto na busca.
+    rssi: Option<i16>,
     /// Ícone/classe do BlueZ: "input-gaming" para controles, mesmo com nome fora do comum.
     gaming: bool,
 }
@@ -73,7 +74,7 @@ fn devices(conn: &Connection) -> Vec<Dev> {
                 name: s("Alias").or_else(|| s("Name")).unwrap_or_default(),
                 paired: b("Paired"),
                 connected: b("Connected"),
-                rssi: d.contains_key("RSSI"),
+                rssi: d.get("RSSI").and_then(|v| i16::try_from(v).ok()),
                 gaming: s("Icon").is_some_and(|i| i == "input-gaming"),
             })
         })
@@ -257,7 +258,7 @@ fn wait_for_pad(conn: &Connection, mac: &str, say: &impl Fn(String)) -> Result<P
         thread::sleep(POLL);
         match find(conn, mac) {
             Some(d) if d.connected => return Ok(PadWait::Connected),
-            Some(d) if d.rssi => return Ok(PadWait::Pairable),
+            Some(d) if d.rssi.is_some() => return Ok(PadWait::Pairable),
             _ => {}
         }
     }
@@ -299,6 +300,9 @@ fn looks_like_pad(name: &str) -> bool {
 /// Um pareamento por vez: o botão Cancelar do modal liga este aviso e a busca para.
 static PAIR_CANCEL: AtomicBool = AtomicBool::new(false);
 
+/// O controle escolhido na lista da busca.
+static PAIR_PICK: Mutex<Option<String>> = Mutex::new(None);
+
 fn pair_cancelled() -> bool {
     PAIR_CANCEL.load(Ordering::Relaxed)
 }
@@ -310,25 +314,54 @@ struct PairDone {
     message: String,
 }
 
-/// Procura um controle novo, ou já conhecido mas em modo de pareamento (perdeu o pareamento com este PC).
-fn search_for_pad(conn: &Connection) -> Result<Option<Dev>, String> {
+/// Aparelho visto na busca, no evento "pair-found". `pad`: parece um controle (pelo nome ou pelo ícone do BlueZ).
+#[derive(Serialize, Clone)]
+struct Found {
+    mac: String,
+    name: String,
+    kind: &'static str,
+    pad: bool,
+    rssi: i16,
+}
+
+/// Lista ao vivo do que está em modo de pareamento por perto, do sinal mais forte para o mais fraco,
+/// até o usuário escolher um (`pair_pick`). Devolve o escolhido; `None` se cancelou ou ninguém apareceu.
+fn search_and_pick(conn: &Connection, found: &impl Fn(Vec<Found>)) -> Result<Option<Dev>, String> {
     let _search = Discovery::start(conn)?;
     let start = Instant::now();
-    while start.elapsed() < SEARCH_TIMEOUT && !pair_cancelled() {
-        thread::sleep(POLL);
-        let found = devices(conn)
-            .into_iter()
-            .find(|d| (looks_like_pad(&d.name) || d.gaming) && d.rssi && !d.connected);
-        if found.is_some() {
-            return Ok(found);
+    let mut last: Option<Instant> = None;
+    let mut seen = false;
+    while !pair_cancelled() {
+        if let Some(mac) = PAIR_PICK.lock().unwrap().take() {
+            return find(conn, &mac).map(Some).ok_or_else(|| tr("bt_pair_failed", &[&tr("bt_unknown_device", &[])]));
         }
+        if last.map_or(true, |t| t.elapsed() >= POLL) {
+            last = Some(Instant::now());
+            let mut list: Vec<Found> = devices(conn)
+                .into_iter()
+                .filter(|d| !d.connected)
+                .filter_map(|d| {
+                    let rssi = d.rssi?;
+                    let kind = crate::pads::model::kind_of(0, 0, &d.name);
+                    Some(Found { pad: looks_like_pad(&d.name) || d.gaming, kind, rssi, mac: d.mac, name: d.name })
+                })
+                .collect();
+            list.sort_by_key(|f| -f.rssi);
+            seen |= !list.is_empty();
+            found(list);
+            let limit = if seen { PICK_TIMEOUT } else { SEARCH_TIMEOUT };
+            if start.elapsed() >= limit {
+                return Ok(None);
+            }
+        }
+        thread::sleep(Duration::from_millis(200));
     }
     Ok(None)
 }
 
-fn run_pairing(conn: &Connection, say: &impl Fn(String)) -> Result<String, String> {
-    say(tr("bt_searching", &[]));
-    let dev = search_for_pad(conn)?.ok_or_else(|| tr("bt_none_found", &[]))?;
+fn run_pairing(conn: &Connection, found: &impl Fn(Vec<Found>), say: &impl Fn(String)) -> Result<String, String> {
+    // A busca da lista termina antes de parear: o pareamento abre a própria.
+    let dev = search_and_pick(conn, found)?.ok_or_else(|| tr("bt_none_found", &[]))?;
     pair_fresh(conn, &dev.mac, &dev.name, say)?;
     Ok(tr("bt_connected", &[&dev.name]))
 }
@@ -449,11 +482,15 @@ impl BluetoothBackend for Bluetooth {
     /// "pair-status" (texto); o fim sai em "pair-done" ({ ok, message }), a menos que tenha sido cancelado.
     fn pair_new(app: AppHandle) {
         PAIR_CANCEL.store(false, Ordering::Relaxed);
+        *PAIR_PICK.lock().unwrap() = None;
         thread::spawn(move || {
             let say = |msg: String| {
                 let _ = app.emit("pair-status", msg);
             };
-            let result = bus().and_then(|conn| run_pairing(&conn, &say));
+            let found = |list: Vec<Found>| {
+                let _ = app.emit("pair-found", list);
+            };
+            let result = bus().and_then(|conn| run_pairing(&conn, &found, &say));
             if let Err(e) = &result {
                 eprintln!("pair_new: {e}");
             }
@@ -465,6 +502,10 @@ impl BluetoothBackend for Bluetooth {
                 let _ = app.emit("pair-done", done);
             }
         });
+    }
+
+    fn pair_pick(mac: &str) {
+        *PAIR_PICK.lock().unwrap() = Some(mac.to_uppercase());
     }
 
     fn pair_cancel() {

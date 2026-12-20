@@ -359,6 +359,25 @@ html,body{overflow:hidden;height:100%}
 .slider{border-radius:14px;box-shadow:var(--inset)}
 .dlg-card{border-radius:24px;border-top:0}
 .dlg-btn{border-radius:14px}
+.pl{margin-top:24px;background:var(--bg);border-radius:20px;box-shadow:var(--inset);padding:10px;display:flex;flex-direction:column;gap:4px;max-height:420px;overflow-y:auto}
+.pl[hidden]{display:none}
+.pl-head{padding:6px 14px 4px;font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pl-row{display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:16px}
+.pl-head+.pl-row{background:var(--white);box-shadow:var(--raised)}
+.pl-ic{width:52px;height:52px;flex:none;border-radius:14px;background:var(--sel-bg);color:var(--blue);display:flex;align-items:center;justify-content:center}
+.pl-ic svg{width:30px;height:30px}
+.pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pl-tx b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-tx span{display:flex;align-items:center;gap:9px;font-size:17px;color:var(--muted);flex-wrap:wrap}
+.pl-bars{display:inline-flex;align-items:flex-end;gap:2px;height:15px}
+.pl-bars i{width:4px;border-radius:1px;background:var(--track)}
+.pl-bars i:nth-child(1){height:5px}.pl-bars i:nth-child(2){height:10px}.pl-bars i:nth-child(3){height:15px}
+.pl-bars i.on{background:var(--blue)}
+.pl-row .dlg-btn{height:48px;padding:0 22px;font-size:19px}
+.pl-row:not(.pl-head+.pl-row) .dlg-btn{background:var(--white);color:var(--ink);box-shadow:var(--raised)}
+.pl-note{padding:8px 14px 2px;font-size:17px;color:var(--muted);line-height:1.45}
+.pl-more{padding:8px 14px 4px;font-size:17px;font-weight:700;color:var(--blue);cursor:pointer}
+.pl-more:hover{text-decoration:underline}
 .ddmenu{border-radius:14px;overflow:hidden}
 .toast{border-radius:12px}
 .home-num,.su-steps b{border-radius:14px}
@@ -1085,6 +1104,7 @@ html,body{overflow:hidden;height:100%}
   <div class="radar" id="dlg-radar" hidden><i></i><i></i><i></i><svg viewBox="0 0 24 24"><use href="#ic-gamepad"/></svg></div>
   <div class="dlg-title" id="dlg-title"></div>
   <div class="dlg-text" id="dlg-text"></div>
+  <div class="pl" id="dlg-list" hidden></div>
   <div class="dlg-link" id="dlg-link" hidden></div>
   <div class="dlg-actions" id="dlg-actions"></div>
 </div></div>

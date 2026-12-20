@@ -18,8 +18,11 @@ pub trait BluetoothBackend {
     fn disconnect(mac: &str) -> Result<(), String>;
     /// Desfaz o pareamento (sem erro se o sistema já não conhece o aparelho).
     fn forget(mac: &str) -> Result<(), String>;
-    /// Procura um controle em modo de pareamento, pareia e conecta, à parte. Cada passo sai no evento
-    /// "pair-status" (texto); o fim sai em "pair-done" ({ ok, message }), a menos que tenha sido cancelado.
+    /// Procura aparelhos em modo de pareamento, à parte, e manda a lista no evento "pair-found"
+    /// ([{ mac, name, kind, pad, rssi }]) até o usuário escolher um em `pair_pick`; então pareia e conecta.
+    /// Cada passo sai em "pair-status" (texto); o fim sai em "pair-done" ({ ok, message }), a menos que
+    /// tenha sido cancelado.
     fn pair_new(app: AppHandle);
+    fn pair_pick(mac: &str);
     fn pair_cancel();
 }

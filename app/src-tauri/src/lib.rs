@@ -394,6 +394,11 @@ fn pair_new(app: AppHandle) {
 }
 
 #[tauri::command]
+fn pair_pick(mac: String) {
+    Bluetooth::pair_pick(&mac);
+}
+
+#[tauri::command]
 fn pair_cancel() {
     Bluetooth::pair_cancel();
 }
@@ -590,6 +595,7 @@ pub fn run() {
             connect,
             forget,
             pair_new,
+            pair_pick,
             pair_cancel,
             set_pad_setting,
             set_settings,

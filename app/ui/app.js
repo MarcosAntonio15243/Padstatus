@@ -1352,7 +1352,7 @@ const PAIR_HELP = [
   { name: 'Switch Pro / Joy-Con', how: 'pairHelpSwitch' },
   { name: 'pairHelpOtherName', how: 'pairHelpOther' },
 ];
-let pairing = false;
+let pairing = false, pairPicked = false, pairOthers = false, pairList = [];
 const pairHelpLink = () => ({ label: t('pairHelpLink'), on: 'openPairHelp' });
 
 function pairNew() {
@@ -1361,8 +1361,8 @@ function pairNew() {
   withBluetooth(startPairing);
 }
 function startPairing() {
-  pairing = true;
-  dialog({ title: t('pairTitle'), text: '…', radar: 'search', link: pairHelpLink(), onClose: cancelPairing,
+  pairing = true; pairPicked = false; pairOthers = false; pairList = [];
+  dialog({ title: t('pairTitle'), text: t('pairWaiting'), radar: 'search', link: pairHelpLink(), onClose: cancelPairing,
     actions: [{ label: t('pairCancel') }] });
   invoke('pair_new').catch((e) => pairDone({ ok: false, message: String(e) }));
 }
@@ -1371,7 +1371,42 @@ function cancelPairing() {
   pairing = false;
   invoke('pair_cancel').catch(() => {});
 }
-function pairStatus(msg) { if (pairing) document.getElementById('dlg-text').textContent = msg; }
+function pairStatus(msg) { if (pairing && pairPicked) document.getElementById('dlg-text').textContent = msg; }
+// Lista ao vivo da busca ("pair-found"): nada é pareado sem a escolha do usuário.
+const PAIR_KIND = { ds5: 'DualSense', ds4: 'DualShock 4', xbox: 'Xbox', switch: 'Switch Pro', 'joycon-l': 'Joy-Con (L)', 'joycon-r': 'Joy-Con (R)' };
+const pairSignal = (rssi) => (rssi >= -60 ? [3, 'pairNear'] : rssi >= -75 ? [2, 'pairMid'] : [1, 'pairFar']);
+function pairFound(list) {
+  if (!pairing || pairPicked) return;
+  pairList = list;
+  const pads = list.filter((d) => d.pad), others = list.length - pads.length;
+  const shown = pairOthers ? list : pads;
+  const box = document.getElementById('dlg-list');
+  document.getElementById('dlg-text').textContent = shown.length ? t('pairChoose') : others ? t('pairOnlyOthers') : t('pairWaiting');
+  box.hidden = !list.length;
+  const names = shown.map((d) => d.name);
+  const twins = names.some((n, i) => names.indexOf(n) !== i);
+  const row = (d) => {
+    const [bars, word] = pairSignal(d.rssi);
+    const kind = d.pad ? PAIR_KIND[d.kind] || t('pairKindPad') : t('pairKindOther');
+    return `<div class="pl-row"><div class="pl-ic"><svg viewBox="0 0 24 24"><use href="#ic-gamepad"/></svg></div>`
+      + `<div class="pl-tx"><b>${esc(d.name || d.mac)}</b><span>${esc(kind)} · ${esc(t('pairEnd', d.mac.slice(-5)))} · `
+      + `<span class="pl-bars">${[1, 2, 3].map((n) => `<i class="${n <= bars ? 'on' : ''}"></i>`).join('')}</span>${esc(t(word))}</span></div>`
+      + `<div class="dlg-btn primary" data-on="pickPad|${esc(d.mac)}">${esc(t('pairPick'))}</div></div>`;
+  };
+  box.innerHTML = (shown.length ? `<div class="pl-head">${esc(t('pairFound', shown.length))}</div>` + shown.map(row).join('') : '')
+    + (twins ? `<div class="pl-note">${esc(t('pairTwins'))}</div>` : '')
+    + (others ? `<div class="pl-more" data-on="togglePairOthers">${esc(pairOthers ? t('pairHideOthers') : t('pairShowOthers', others))}</div>` : '');
+}
+function togglePairOthers() { pairOthers = !pairOthers; pairFound(pairList); }
+function pickPad(mac) {
+  if (!pairing || pairPicked) return;
+  pairPicked = true;
+  const d = pairList.find((x) => x.mac === mac);
+  document.getElementById('dlg-list').hidden = true;
+  document.getElementById('dlg-text').textContent = '…';
+  if (d) document.getElementById('dlg-title').textContent = d.name || d.mac;
+  invoke('pair_pick', { mac }).catch((e) => pairDone({ ok: false, message: String(e) }));
+}
 function pairDone({ ok, message }) {
   if (!pairing) return;
   pairing = false;
@@ -1403,6 +1438,7 @@ function dialog({ title, text, warn, radar, link, onClose, actions }) {
   const radarEl = document.getElementById('dlg-radar');
   radarEl.hidden = !radar;
   radarEl.classList.toggle('done', radar === 'done');
+  document.getElementById('dlg-list').hidden = true;
   const linkEl = document.getElementById('dlg-link');
   linkEl.hidden = !link;
   if (link) { linkEl.textContent = link.label; linkEl.dataset.on = link.on; }
@@ -1508,6 +1544,7 @@ if (T) {
     driftTrigger(side, value);
   });
   T.event.listen('pair-status', (e) => (pairing ? pairStatus(e.payload) : toast(e.payload, 10500)));
+  T.event.listen('pair-found', (e) => pairFound(e.payload));
   T.event.listen('pair-done', (e) => pairDone(e.payload)); // a conexão repete o aviso a cada 10 s enquanto espera o PS
   // Atualiza "há X min" mesmo sem mudança no núcleo.
   setInterval(() => { if (view === 'controles' || view === 'detalhes') { sideList(); bind(); } }, 30000);
