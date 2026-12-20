@@ -19,7 +19,7 @@ const NOTIFY = { both: 'notifyBoth', notification: 'notifyOnly', overlay: 'overl
 const THEMES = { system: 'themeSystem', light: 'themeLight', dark: 'themeDark' };
 const LANGS = { auto: () => t('langAuto'), pt: () => 'Português (Brasil)', en: () => 'English', es: () => 'Español' };
 
-let S = { lang: 'pt', shortcut_mode: 'keyboard', autostart: true, bluetooth: 'on', controllers: [], history: [], settings: { lang: 'auto', theme: 'system', start_hidden: true, tray_percent: false, overlay_corner: 'top-right', overlay_opacity: 0.85, low: 10, high: 90, overlay_secs: 5, notify_mode: 'both', shortcut: 'Ctrl+Shift+B', combo: ['mode', 'start'], pads: {} }, samples: {} };
+let S = { features: { bt_pairing: true, bt_power: true, access_rule: true, linux_tips: true }, lang: 'pt', shortcut_mode: 'keyboard', autostart: true, bluetooth: 'on', controllers: [], history: [], settings: { lang: 'auto', theme: 'system', start_hidden: true, tray_percent: false, overlay_corner: 'top-right', overlay_opacity: 0.85, low: 10, high: 90, overlay_secs: 5, notify_mode: 'both', shortcut: 'Ctrl+Shift+B', combo: ['mode', 'start'], pads: {} }, samples: {} };
 let currentId = null;
 // Configurações abertas na tela Controles: a lista lateral fica e os cartões ocupam o lugar do controle.
 let settingsOpen = false;
@@ -66,6 +66,8 @@ function battText(c) {
   return cap(`${p}, ${st}`);
 }
 const WARN = '<span class="warn"><svg width="24" height="22" viewBox="0 0 24 22"><path d="M12 2L22.5 20.5h-21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8.5v6" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="17.3" r="1.2" fill="currentColor"/></svg><span class="tip"></span></span>';
+// O que a plataforma oferece (vem do núcleo em "features"); a interface esconde o resto.
+const has = (feature) => !!(S.features && S.features[feature]);
 const busText = (b) => (b === 'usb' ? t('usb') : b === 'bluetooth' ? 'Bluetooth' : t('connected'));
 
 // Item exibido: conectado (com dados ao vivo) ou do histórico.
@@ -252,7 +254,8 @@ function renderGrid() {
       : `<small>${esc(it.connected ? t('noBattery') : it.batt)}</small>`;
     const state = it.connected && it.status === 'charging' ? `<span class="pc-state">${BOLT}${esc(cap(t('charging')))}</span>`
       : it.connected && it.status === 'full' ? `<span class="pc-state full">${BOLT}${esc(cap(t('charged')))}</span>` : '';
-    const act = it.connected ? `<div class="pbtn" data-on="cardConn|${esc(it.id)}">${t('disconnect')}</div>`
+    const act = !has('bt_pairing') ? ''
+      : it.connected ? `<div class="pbtn" data-on="cardConn|${esc(it.id)}">${t('disconnect')}</div>`
       : it.mac ? `<div class="pbtn primary" data-on="cardConn|${esc(it.id)}">${t('connect')}</div>` : '';
     return `<div class="pcard ${it.connected ? '' : 'off'}" data-on="select|${esc(it.id)}">
       <div class="pc-pic" data-pic="${esc(it.id)}"><span class="pc-chip">${t(it.connected ? 'connected' : 'disconnected')}</span></div>
@@ -343,7 +346,7 @@ function bind() {
 
   // Ações conforme o tipo de conexão.
   // Conectado: só desconecta se for Bluetooth. Histórico: reconecta se já foi pareado por Bluetooth.
-  const canConn = !!current.mac && (current.connected ? current.bus === 'bluetooth' : !!current.bluetooth);
+  const canConn = has('bt_pairing') && !!current.mac && (current.connected ? current.bus === 'bluetooth' : !!current.bluetooth);
   const connLabel = current.connected ? t('disconnect') : t('connect');
   document.getElementById('tb-conn').title = connLabel;
   document.getElementById('tb-conn').classList.toggle('connect', !current.connected);
@@ -366,7 +369,7 @@ function bind() {
   const hint = document.querySelector('#v-detalhes .hint');
   hint.textContent = current.connected && current.input_ok === false ? t('hintNoAccess')
     : MODELS[current.kind] && current.kind !== 'generic' ? t('hintPress') : t('hintGeneric');
-  document.getElementById('allow-access').hidden = !(current.connected && current.input_ok === false);
+  document.getElementById('allow-access').hidden = !(has('access_rule') && current.connected && current.input_ok === false);
   if (!current.connected) { document.getElementById('l2v').textContent = '0%'; document.getElementById('r2v').textContent = '0%'; }
   bindAlerts();
   bindConfig();
@@ -946,7 +949,7 @@ function driftBind() {
   btn.classList.toggle('off', !ok || !!drift.test);
   if (!drift.test) btn.textContent = t('testDrift');
   if (!current || !current.connected) { out.textContent = t('connectToTest'); return; }
-  if (current.input_ok === false) { out.textContent = t('noStickAccess'); return; }
+  if (current.input_ok === false) { out.textContent = t(has('access_rule') ? 'noStickAccess' : 'hintNoAccess'); return; }
   if (drift.test) { out.textContent = t('measuring'); return; }
   const res = [['l', t('left')], ['r', t('right')]].filter(([s]) => drift[s].result);
   if (!res.length) { out.innerHTML = ''; return; }
@@ -1158,7 +1161,11 @@ function bindConfig() {
   document.getElementById('v-theme').textContent = t(THEMES[s.theme] || THEMES.system);
   document.getElementById('v-notifyCfg').textContent = t(NOTIFY[s.notify_mode] || NOTIFY.both);
   const bt = S.bluetooth || 'off';
-  document.getElementById('v-bt').textContent = t({ on: 'btOn', off: 'btOff', blocked: 'btBlocked', none: 'btNone' }[bt] || 'btOff');
+  document.getElementById('v-bt').textContent = has('bt_power')
+    ? t({ on: 'btOn', off: 'btOff', blocked: 'btBlocked', none: 'btNone' }[bt] || 'btOff') : t('btSystem');
+  // Sem controle do rádio pelo app: no lugar do interruptor, o botão das configurações do sistema.
+  document.getElementById('tog-bt').hidden = !has('bt_power');
+  document.getElementById('bt-open').hidden = has('bt_power');
   document.getElementById('tog-bt').classList.toggle('on', bt === 'on');
   document.getElementById('tog-bt').classList.toggle('dis', bt === 'blocked' || bt === 'none');
   document.getElementById('tog-autostart').classList.toggle('on', !!S.autostart);
@@ -1171,6 +1178,7 @@ function bindConfig() {
   if (document.activeElement !== range) range.value = op;
   document.getElementById('v-opacity').textContent = op + '%';
   document.getElementById('wayland-help').hidden = S.shortcut_mode !== 'system';
+  document.querySelectorAll('[data-feature]').forEach((el) => { el.hidden = !has(el.dataset.feature); });
   renderSetup();
 }
 // ---------- Assistente da primeira abertura ----------
@@ -1344,13 +1352,17 @@ const PAIR_HELP = [
   { name: 'Switch Pro / Joy-Con', how: 'pairHelpSwitch' },
   { name: 'pairHelpOtherName', how: 'pairHelpOther' },
 ];
-let pairing = false;
+let pairing = false, pairPicked = false, pairOthers = false, pairList = [];
 const pairHelpLink = () => ({ label: t('pairHelpLink'), on: 'openPairHelp' });
 
-function pairNew() { withBluetooth(startPairing); }
+function pairNew() {
+  // Sem pareamento pelo app, o sistema pareia; depois o controle aparece aqui sozinho.
+  if (!has('bt_pairing')) { openBtSettings().catch(toast); toast(t('pairInSystem'), 8000); return; }
+  withBluetooth(startPairing);
+}
 function startPairing() {
-  pairing = true;
-  dialog({ title: t('pairTitle'), text: '…', radar: 'search', link: pairHelpLink(), onClose: cancelPairing,
+  pairing = true; pairPicked = false; pairOthers = false; pairList = [];
+  dialog({ title: t('pairTitle'), text: t('pairWaiting'), radar: 'search', link: pairHelpLink(), onClose: cancelPairing,
     actions: [{ label: t('pairCancel') }] });
   invoke('pair_new').catch((e) => pairDone({ ok: false, message: String(e) }));
 }
@@ -1359,7 +1371,42 @@ function cancelPairing() {
   pairing = false;
   invoke('pair_cancel').catch(() => {});
 }
-function pairStatus(msg) { if (pairing) document.getElementById('dlg-text').textContent = msg; }
+function pairStatus(msg) { if (pairing && pairPicked) document.getElementById('dlg-text').textContent = msg; }
+// Lista ao vivo da busca ("pair-found"): nada é pareado sem a escolha do usuário.
+const PAIR_KIND = { ds5: 'DualSense', ds4: 'DualShock 4', xbox: 'Xbox', switch: 'Switch Pro', 'joycon-l': 'Joy-Con (L)', 'joycon-r': 'Joy-Con (R)' };
+const pairSignal = (rssi) => (rssi >= -60 ? [3, 'pairNear'] : rssi >= -75 ? [2, 'pairMid'] : [1, 'pairFar']);
+function pairFound(list) {
+  if (!pairing || pairPicked) return;
+  pairList = list;
+  const pads = list.filter((d) => d.pad), others = list.length - pads.length;
+  const shown = pairOthers ? list : pads;
+  const box = document.getElementById('dlg-list');
+  document.getElementById('dlg-text').textContent = shown.length ? t('pairChoose') : others ? t('pairOnlyOthers') : t('pairWaiting');
+  box.hidden = !list.length;
+  const names = shown.map((d) => d.name);
+  const twins = names.some((n, i) => names.indexOf(n) !== i);
+  const row = (d) => {
+    const [bars, word] = pairSignal(d.rssi);
+    const kind = d.pad ? PAIR_KIND[d.kind] || t('pairKindPad') : t('pairKindOther');
+    return `<div class="pl-row"><div class="pl-ic"><svg viewBox="0 0 24 24"><use href="#ic-gamepad"/></svg></div>`
+      + `<div class="pl-tx"><b>${esc(d.name || d.mac)}</b><span>${esc(kind)} · ${esc(t('pairEnd', d.mac.slice(-5)))} · `
+      + `<span class="pl-bars">${[1, 2, 3].map((n) => `<i class="${n <= bars ? 'on' : ''}"></i>`).join('')}</span>${esc(t(word))}</span></div>`
+      + `<div class="dlg-btn primary" data-on="pickPad|${esc(d.mac)}">${esc(t('pairPick'))}</div></div>`;
+  };
+  box.innerHTML = (shown.length ? `<div class="pl-head">${esc(t('pairFound', shown.length))}</div>` + shown.map(row).join('') : '')
+    + (twins ? `<div class="pl-note">${esc(t('pairTwins'))}</div>` : '')
+    + (others ? `<div class="pl-more" data-on="togglePairOthers">${esc(pairOthers ? t('pairHideOthers') : t('pairShowOthers', others))}</div>` : '');
+}
+function togglePairOthers() { pairOthers = !pairOthers; pairFound(pairList); }
+function pickPad(mac) {
+  if (!pairing || pairPicked) return;
+  pairPicked = true;
+  const d = pairList.find((x) => x.mac === mac);
+  document.getElementById('dlg-list').hidden = true;
+  document.getElementById('dlg-text').textContent = '…';
+  if (d) document.getElementById('dlg-title').textContent = d.name || d.mac;
+  invoke('pair_pick', { mac }).catch((e) => pairDone({ ok: false, message: String(e) }));
+}
 function pairDone({ ok, message }) {
   if (!pairing) return;
   pairing = false;
@@ -1391,6 +1438,7 @@ function dialog({ title, text, warn, radar, link, onClose, actions }) {
   const radarEl = document.getElementById('dlg-radar');
   radarEl.hidden = !radar;
   radarEl.classList.toggle('done', radar === 'done');
+  document.getElementById('dlg-list').hidden = true;
   const linkEl = document.getElementById('dlg-link');
   linkEl.hidden = !link;
   if (link) { linkEl.textContent = link.label; linkEl.dataset.on = link.on; }
@@ -1456,6 +1504,7 @@ function btCard(then) {
 }
 // Interruptor das Configurações. Desligar derruba todos os aparelhos Bluetooth do PC: confirma antes.
 function toggleBluetooth() {
+  if (!has('bt_power')) return openBtSettings().catch(toast);
   const st = S.bluetooth;
   if (st === 'on') {
     dialog({ title: t('btOffConfirmTitle'), text: t('btOffConfirmText'), warn: true, actions: [
@@ -1495,6 +1544,7 @@ if (T) {
     driftTrigger(side, value);
   });
   T.event.listen('pair-status', (e) => (pairing ? pairStatus(e.payload) : toast(e.payload, 10500)));
+  T.event.listen('pair-found', (e) => pairFound(e.payload));
   T.event.listen('pair-done', (e) => pairDone(e.payload)); // a conexão repete o aviso a cada 10 s enquanto espera o PS
   // Atualiza "há X min" mesmo sem mudança no núcleo.
   setInterval(() => { if (view === 'controles' || view === 'detalhes') { sideList(); bind(); } }, 30000);

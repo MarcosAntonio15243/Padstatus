@@ -22,7 +22,11 @@ No Wayland o app roda pelo XWayland (para o overlay se posicionar). O atalho de 
 
 ### Windows
 
-Em desenvolvimento.
+Baixe o `PadStatus_*_x64-setup.exe` e instale (não pede administrador). O Windows 10 e o 11 já trazem o WebView2; se faltar, o instalador baixa.
+
+- **DualShock 4, DualSense, Pro Controller e Joy-Con:** pelo cabo ou pareados nas configurações de Bluetooth do Windows. Bateria, botões, vibração e luz (a vibração e a luz ainda não funcionam nos controles Nintendo).
+- **Xbox e compatíveis (como os 8BitDo no modo X-input):** pelo XInput, com a bateria em níveis (cheia, média, baixa).
+- Parear, conectar e ligar o Bluetooth ficam com as configurações do Windows; **Parear controle** abre a página certa.
 
 ## Desenvolvimento
 
@@ -67,8 +71,18 @@ cd app/src-tauri && cargo test --lib
 ### Empacotar
 
 ```bash
-cd app && npm run build    # gera .deb, .rpm e AppImage em app/src-tauri/target/release/bundle/
+cd app && npm run build    # no Linux: .deb, .rpm e AppImage em app/src-tauri/target/release/bundle/
 ```
+
+O instalador do Windows sai também do Linux, pelo [cargo-xwin](https://github.com/rust-cross/cargo-xwin), que baixa o CRT do MSVC e o SDK do Windows (licença da Microsoft) na primeira vez:
+
+```bash
+sudo apt install nsis lld llvm clang
+rustup target add x86_64-pc-windows-msvc && cargo install cargo-xwin --locked
+cd app && npm run build:windows    # app/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/
+```
+
+Para só conferir se compila para Windows: `cargo xwin check --target x86_64-pc-windows-msvc` em `app/src-tauri`.
 
 ### Modelos 3D
 
@@ -84,22 +98,23 @@ python3 tools/ds4_glb.py ~/Downloads/dualshock_4_playstation_controller.glb app/
 
 | Caminho | O quê |
 |---|---|
-| `app/src-tauri/src/devices.rs` | controles e bateria pelo sysfs |
-| `app/src-tauri/src/input.rs` | botões, gatilhos, vibração e combinação (evdev) |
-| `app/src-tauri/src/bluetooth.rs` | conectar, desconectar, esquecer e parear (BlueZ pela D-Bus) |
+| `app/src-tauri/src/pads/` | controles: o contrato `PadBackend`, reconhecimento do modelo (`model.rs`) e os relatórios HID dos Sony e Nintendo (`hid.rs`) |
+| `app/src-tauri/src/input.rs` | eventos de botões, gatilhos e analógicos para a interface e a combinação do overlay |
+| `app/src-tauri/src/bluetooth.rs`, `diag.rs`, `desktop.rs` | contratos de Bluetooth, diagnóstico (texto da tela Ajuda, MAC mascarado) e integração com a área de trabalho |
+| `app/src-tauri/src/platform/linux/` | Linux: sysfs, evdev, BlueZ, logind, udev, XWayland e portal de atalhos |
+| `app/src-tauri/src/platform/windows/` | Windows: HID (hidapi), XInput, registro e configurações do sistema |
+| `app/src-tauri/src/platform/unsupported.rs` | sistemas ainda sem implementação (o app abre sem controles) |
 | `app/src-tauri/src/overlay.rs` | janela do overlay |
 | `app/src-tauri/src/lib.rs` | estado, avisos, comandos, bandeja e atalho |
-| `app/src-tauri/src/wayland.rs` | XWayland e atalho pelo portal GlobalShortcuts |
-| `app/src-tauri/src/diag.rs` | texto de diagnóstico da tela Ajuda (sistema e dispositivos de entrada, MAC mascarado) |
 | `app/src-tauri/src/i18n.rs` | textos do núcleo (avisos, bandeja, erros) em pt, en e es |
 | `app/ui/` | telas (`index.html`, `app.js`), `pad3d.js` (modelos 3D, incluindo o genérico gerado em código) e overlay |
 | `app/ui/splash.html` | tela de carregamento (fecha quando a interface chama `ui_ready`) |
 | `app/ui/i18n.js` | textos da interface em pt, en e es |
 | `tools/pack_obj.py` | gera `app/ui/models/ds5.bin` e `xbox.bin` (malhas em binário compactado) a partir de `models3d/` |
 | `tools/ds4_glb.py` | gera `app/ui/models/ds4.glb` a partir do modelo do Sketchfab (ver Créditos), com texturas em WebP/JPEG |
-| `app/src-tauri/tauri.conf.json` | janelas, CSP e empacotamento |
+| `app/src-tauri/tauri.conf.json` | janelas, CSP e empacotamento comum; `tauri.linux.conf.json` e `tauri.windows.conf.json` com os pacotes de cada sistema |
 
-Configurações e histórico: `~/.config/padstatus/state.json` (Linux).
+Configurações e histórico: `~/.config/padstatus/state.json` (Linux) ou `%APPDATA%\padstatus\state.json` (Windows).
 
 ## Créditos
 

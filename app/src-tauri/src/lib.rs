@@ -1,14 +1,19 @@
 mod bluetooth;
-mod devices;
+mod desktop;
 mod diag;
 mod i18n;
 mod input;
 mod overlay;
+mod pads;
+mod platform;
 mod store;
 mod tray;
-mod wayland;
 
-use devices::{Battery, Pad};
+use bluetooth::BluetoothBackend;
+use desktop::DesktopBackend;
+use diag::DiagBackend;
+use pads::{Battery, Pad, PadBackend};
+use platform::{Bluetooth, Desktop, Diag, Pads};
 use i18n::{pad_name, tr};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -57,7 +62,7 @@ pub struct Live {
     shortcut_mode: &'static str,
     /// Início com o sistema ligado (arquivo de autostart presente).
     autostart: bool,
-    /// Estado do Bluetooth do PC (bluetooth::state), lido a cada volta do poll.
+    /// Estado do Bluetooth do PC (BluetoothBackend::state), lido a cada volta do poll.
     bluetooth: &'static str,
     /// Quando a tela de carregamento apareceu; None depois que ela fecha (ou se não abriu).
     splash_at: Option<Instant>,
@@ -85,6 +90,8 @@ pub struct PadView {
 
 #[derive(Clone, Serialize)]
 struct Snapshot {
+    /// O que a plataforma oferece (a interface esconde o resto).
+    features: platform::Features,
     controllers: Vec<PadView>,
     history: Vec<HistoryEntry>,
     settings: Settings,
@@ -101,16 +108,17 @@ struct Snapshot {
 }
 
 struct Alert {
-    id: String,
+    pad: Pad,
     msg: String,
-    vibrate: Option<std::path::PathBuf>,
-    blink: Option<std::path::PathBuf>,
+    vibrate: bool,
+    blink: bool,
 }
 
 fn snapshot(shared: &Shared) -> Snapshot {
     let store = shared.store.lock().unwrap();
     let live = shared.live.lock().unwrap();
     Snapshot {
+        features: platform::FEATURES,
         controllers: live.views.clone(),
         history: store.history.clone(),
         settings: store.settings.clone(),
@@ -170,12 +178,7 @@ fn check_alert(live: &mut Live, store: &Store, pad: &Pad, view: &PadView, b: &Ba
     } else if b.pct < s.high {
         flags.1 = false;
     }
-    msg.map(|msg| Alert {
-        id: pad.id.clone(),
-        msg,
-        vibrate: (ps.vibrate && pad.rumble).then(|| pad.event.clone()),
-        blink: if ps.blink { pad.led.clone() } else { None },
-    })
+    msg.map(|msg| Alert { pad: pad.clone(), msg, vibrate: ps.vibrate && pad.rumble, blink: ps.blink && pad.light })
 }
 
 fn fire(app: &AppHandle, a: Alert, mode: &str) {
@@ -183,20 +186,21 @@ fn fire(app: &AppHandle, a: Alert, mode: &str) {
         let _ = app.notification().builder().title("PadStatus").body(&a.msg).show();
     }
     if mode != "notification" {
-        overlay::show(app, Some((a.id.clone(), a.msg.clone())));
+        overlay::show(app, Some((a.pad.id.clone(), a.msg)));
     }
-    if let Some(path) = a.vibrate {
-        thread::spawn(move || input::rumble(&path, 500));
+    if a.blink {
+        let pad = a.pad.clone();
+        thread::spawn(move || Pads::blink(&pad));
     }
-    if let Some(led) = a.blink {
-        devices::blink(led);
+    if a.vibrate {
+        thread::spawn(move || Pads::rumble(&a.pad, 500));
     }
 }
 
 fn poll(app: &AppHandle) {
     let shared = app.state::<Arc<Shared>>().inner().clone();
-    let pads = devices::scan();
-    let bt = bluetooth::state();
+    let pads = pads::scan();
+    let bt = Bluetooth::state();
     let t = now();
     let mut new_readers = Vec::new();
     let mut alerts = Vec::new();
@@ -208,7 +212,7 @@ fn poll(app: &AppHandle) {
         let mut views = Vec::new();
 
         for pad in &pads {
-            let b = devices::battery(&pad.hid);
+            let b = Pads::battery(pad);
             let since = *live.since.entry(pad.id.clone()).or_insert(t);
 
             let full_discharging = b.as_ref().is_some_and(|b| b.pct >= 100 && b.status == "discharging");
@@ -237,7 +241,7 @@ fn poll(app: &AppHandle) {
                 since,
                 input_ok: live.input_ok.get(&pad.id).copied(),
                 rumble: pad.rumble,
-                light: pad.led.is_some(),
+                light: pad.light,
                 nobat: pad.nobat.map(String::from),
             };
 
@@ -348,19 +352,19 @@ async fn vibrate(app: AppHandle, id: String) -> Result<(), String> {
     if !pad.rumble {
         return Err(tr("no_rumble", &[]));
     }
-    blocking(move || input::rumble(&pad.event, 400)).await
+    blocking(move || Pads::rumble(&pad, 400)).await
 }
 
 #[tauri::command]
 async fn disconnect(app: AppHandle, id: String) -> Result<(), String> {
     let pad = find_pad(&app, &id)?;
     let mac = pad.mac.filter(|_| pad.bus == "bluetooth").ok_or_else(|| tr("bt_only", &[]))?;
-    blocking(move || bluetooth::disconnect(&mac)).await
+    blocking(move || Bluetooth::disconnect(&mac)).await
 }
 
 #[tauri::command]
 async fn connect(app: AppHandle, mac: String) -> Result<(), String> {
-    blocking(move || bluetooth::connect(&mac, |msg| {
+    blocking(move || Bluetooth::connect(&mac, |msg| {
         let _ = app.emit("pair-status", msg);
     }))
     .await
@@ -371,7 +375,7 @@ async fn forget(app: AppHandle, id: String) -> Result<(), String> {
     let shared = app.state::<Arc<Shared>>().inner().clone();
     let entry = shared.store.lock().unwrap().history.iter().find(|h| h.id == id).cloned();
     if let Some(mac) = entry.as_ref().filter(|h| h.bluetooth).and_then(|h| h.mac.clone()) {
-        blocking(move || bluetooth::forget(&mac)).await?;
+        blocking(move || Bluetooth::forget(&mac)).await?;
     }
     {
         let mut store = shared.store.lock().unwrap();
@@ -386,12 +390,17 @@ async fn forget(app: AppHandle, id: String) -> Result<(), String> {
 
 #[tauri::command]
 fn pair_new(app: AppHandle) {
-    bluetooth::pair_new(app);
+    Bluetooth::pair_new(app);
+}
+
+#[tauri::command]
+fn pair_pick(mac: String) {
+    Bluetooth::pair_pick(&mac);
 }
 
 #[tauri::command]
 fn pair_cancel() {
-    bluetooth::pair_cancel();
+    Bluetooth::pair_cancel();
 }
 
 #[tauri::command]
@@ -481,15 +490,15 @@ fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
 /// Liga ou desliga o Bluetooth do PC. Desligar desconecta todos os aparelhos (a interface confirma antes).
 #[tauri::command]
 async fn set_bluetooth(app: AppHandle, on: bool) -> Result<(), String> {
-    let r = blocking(move || bluetooth::set_power(on)).await;
-    app.state::<Arc<Shared>>().live.lock().unwrap().bluetooth = bluetooth::state();
+    let r = blocking(move || Bluetooth::set_power(on)).await;
+    app.state::<Arc<Shared>>().live.lock().unwrap().bluetooth = Bluetooth::state();
     emit_state(&app);
     r
 }
 
 #[tauri::command]
 fn open_bt_settings() -> Result<(), String> {
-    bluetooth::open_settings()
+    Bluetooth::open_settings()
 }
 
 /// O assistente da primeira abertura terminou (concluído ou pulado): não aparece mais.
@@ -541,7 +550,7 @@ fn report_issue(app: AppHandle) -> Result<(), String> {
 /// Botão "Permitir acesso" da tela do controle, quando os botões não podem ser lidos.
 #[tauri::command]
 async fn install_access_rule() -> Result<(), String> {
-    diag::install_rule()
+    blocking(Diag::grant_access).await
 }
 
 #[tauri::command]
@@ -550,10 +559,10 @@ fn show_overlay(app: AppHandle) {
 }
 
 pub fn run() {
-    wayland::prefer_xwayland();
+    Desktop::prepare();
     let store = Store::load();
     i18n::set(&store.settings.lang);
-    let live = Live { shortcut_mode: if wayland::is_wayland() { "system" } else { "keyboard" }, ..Live::default() };
+    let live = Live { shortcut_mode: Desktop::shortcut_mode(), ..Live::default() };
     let shared = Arc::new(Shared { store: Mutex::new(store), live: Mutex::new(live) });
 
     tauri::Builder::default()
@@ -586,6 +595,7 @@ pub fn run() {
             connect,
             forget,
             pair_new,
+            pair_pick,
             pair_cancel,
             set_pad_setting,
             set_settings,
@@ -621,7 +631,7 @@ pub fn run() {
                 }
                 shared.live.lock().unwrap().autostart = app.autolaunch().is_enabled().unwrap_or(false);
                 // Históricos gravados antes da marca "bluetooth": vale o que o BlueZ tem pareado.
-                let paired = bluetooth::paired();
+                let paired = Bluetooth::paired();
                 for h in store.history.iter_mut() {
                     if h.mac.as_ref().is_some_and(|m| paired.contains(m)) {
                         h.bluetooth = true;
@@ -632,29 +642,17 @@ pub fn run() {
             if let Err(e) = app.global_shortcut().register(shortcut.as_str()) {
                 eprintln!("atalho {shortcut} não registrado: {e}");
             }
-            // No Wayland o atalho do X11 só vale com uma janela X11 em foco: tenta o portal, que vale sempre.
-            // Roda à parte porque o portal pode abrir uma janela pedindo confirmação ao usuário.
-            if wayland::is_wayland() {
-                let h = handle.clone();
-                thread::spawn(move || {
-                    if wayland::portal_shortcut(h.clone(), shortcut, tr("portal_shortcut", &[])) {
-                        let _ = h.global_shortcut().unregister_all();
-                        h.state::<Arc<Shared>>().live.lock().unwrap().shortcut_mode = "portal";
-                        emit_state(&h);
-                    }
-                });
-            }
-            // Linux: o ícone padrão das janelas é o de 512 px, grande demais para o GTK publicar no X11
-            // (_NET_WM_ICON). Sem ele o Alt+Tab fica sem ícone e o painel usa uma versão pequena e borrada.
-            // O de 256 px passa. No Windows o ícone vem do .ico embutido no executável.
-            #[cfg(target_os = "linux")]
-            for label in ["main", "splash", "overlay"] {
-                if let (Some(w), Ok(icon)) =
-                    (app.get_webview_window(label), tauri::image::Image::from_bytes(include_bytes!("../icons/128x128@2x.png")))
-                {
-                    let _ = w.set_icon(icon);
+            // Atalho pelo sistema, quando ele precisa (portal no Wayland). Roda à parte porque pode abrir uma
+            // janela pedindo confirmação ao usuário.
+            let h = handle.clone();
+            thread::spawn(move || {
+                if Desktop::system_shortcut(h.clone(), shortcut, tr("portal_shortcut", &[])) {
+                    let _ = h.global_shortcut().unregister_all();
+                    h.state::<Arc<Shared>>().live.lock().unwrap().shortcut_mode = "portal";
+                    emit_state(&h);
                 }
-            }
+            });
+            Desktop::setup_windows(&handle);
             tray::create(&handle)?;
             // Aberto pelo usuário (ou pelo sistema, com "abrir escondido" desligado): tela de carregamento
             // até a interface avisar que terminou (ui_ready), com um limite caso ela nunca avise.
