@@ -28,6 +28,10 @@ Baixe o `PadStatus_*_x64-setup.exe` e instale (não pede administrador). O Windo
 - **Xbox e compatíveis (como os 8BitDo no modo X-input):** pelo XInput, com a bateria em níveis (cheia, média, baixa).
 - Parear, conectar e ligar o Bluetooth ficam com as configurações do Windows; **Parear controle** abre a página certa.
 
+### Atualizações
+
+O app procura versões novas ao abrir e avisa quando há uma. Em **Configurações › Sobre › Atualizações** ele baixa e instala o pacote do mesmo tipo do instalado (`.deb`, `.rpm`, AppImage ou o instalador do Windows) e reinicia. As atualizações são assinadas.
+
 ## Desenvolvimento
 
 ### Preparar a máquina (Linux, uma vez)
@@ -83,6 +87,16 @@ cd app && npm run build:windows    # app/src-tauri/target/x86_64-pc-windows-msvc
 ```
 
 Para só conferir se compila para Windows: `cargo xwin check --target x86_64-pc-windows-msvc` em `app/src-tauri`.
+
+### Publicar uma versão
+
+O GitHub Actions faz tudo a partir de uma tag. Em cada PR, o `CI` roda os testes e compila no Linux e no Windows. A cada tag `vX.Y.Z`, o `Release` gera o `.deb`, o `.rpm`, a AppImage e o instalador do Windows, assina as atualizações e cria a Release como **rascunho**, com o `latest.json` que o updater do app consulta.
+
+1. Suba a versão em `app/package.json`, `app/src-tauri/Cargo.toml` e `app/src-tauri/tauri.conf.json`.
+2. Na `main`: `git tag v0.2.0 && git push origin v0.2.0`.
+3. Confira o rascunho na página de Releases e publique. Só depois de publicada a versão aparece para downloads e atualizações.
+
+O pipeline precisa do segredo `TAURI_SIGNING_PRIVATE_KEY` no repositório (a chave privada do updater, gerada com `npx tauri signer generate`); a pública fica em `tauri.conf.json`. Sem a chave privada não dá para publicar atualizações que os apps já instalados aceitem: guarde uma cópia fora da máquina.
 
 ### Modelos 3D
 
