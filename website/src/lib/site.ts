@@ -7,7 +7,8 @@ export const ISSUES = `${REPO}/issues`;
 // Full credits (author, link and license of each 3D model) live in the README.
 export const CREDITS = `${REPO}#credits`;
 export const LICENSE = `${REPO}/blob/main/LICENSE`;
-export const PORTFOLIO = '/';
+// Absolute: the landing is also opened straight at padstatus.vercel.app, outside the portfolio.
+export const PORTFOLIO = 'https://marcos-antonio-portfolio.vercel.app';
 // The repository is GPL-3.0: the site can say "free and open source".
 export const LICENSE_READY = true;
 
