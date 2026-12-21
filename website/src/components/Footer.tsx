@@ -1,9 +1,9 @@
 import { Logo } from './Logo';
-import { CREDITS, ISSUES, PORTFOLIO, RELEASES_ALL, REPO, VERSION } from '@/lib/site';
+import { CREDITS, ISSUES, LICENSE, PORTFOLIO, RELEASES_ALL, REPO, VERSION } from '@/lib/site';
 
 const COLS = [
   { title: 'Product', links: [['How it works', '#how-it-works'], ['In use', '#in-use'], ['Compatibility', '#compatibility'], ['Download', '#download'], ['FAQ', '#faq']] },
-  { title: 'Project', links: [['GitHub', REPO], ['Releases', RELEASES_ALL], ['Report an issue', ISSUES], ['License', `${REPO}#license`]] },
+  { title: 'Project', links: [['GitHub', REPO], ['Releases', RELEASES_ALL], ['Report an issue', ISSUES], ['License', LICENSE]] },
   { title: 'Author', links: [['Marcos Antonio', PORTFOLIO], ['Portfolio', PORTFOLIO], ['Other projects', `${PORTFOLIO}#projects`]] },
 ];
 
@@ -27,7 +27,7 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-3 border-t border-[#eef0f3] pt-5 pb-10 text-[.8rem] leading-normal text-faint md:flex-row md:flex-wrap md:justify-between md:pt-6 md:pb-12 md:text-[.82rem]">
           {/* TODO: license name once the repository has one. */}
-          <span>© 2026 Marcos Antonio · [License]</span>
+          <span>© 2026 Marcos Antonio · <a href={LICENSE} className="inline-block leading-[44px] font-semibold text-brand hover:underline md:leading-normal">GPL-3.0</a></span>
           <span>3D controller models by their authors · <a href={CREDITS} className="inline-block leading-[44px] font-semibold text-brand hover:underline md:leading-normal">Credits</a></span>
           <span className="md:w-full">PadStatus is an independent project, not affiliated with or endorsed by Sony, Microsoft or Nintendo. DualShock, DualSense and PlayStation are trademarks of Sony Interactive Entertainment Inc. Xbox and Windows are trademarks of Microsoft Corporation. Nintendo Switch and Joy-Con are trademarks of Nintendo. Linux is a registered trademark of Linus Torvalds.</span>
         </div>

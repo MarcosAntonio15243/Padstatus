@@ -13,7 +13,7 @@ const QA = [
   { q: 'Does it work on Wayland?', a: 'Yes. The shortcut uses the desktop portal on KDE, GNOME 48+ and Hyprland; elsewhere you can bind a system shortcut.' },
   { q: 'Which controllers?', a: 'DualShock 4, DualSense and Xbox controllers. Other gamepads show up as generic, without a 3D model.' },
   { q: 'Where is my data?', a: 'Settings and battery history stay on your PC.' },
-  { q: 'When is Windows coming?', a: 'It is in final testing. The download button will switch to Windows automatically.' },
+  { q: 'Does it work on Windows?', a: 'Yes. The Windows installer covers Windows 10 and 11 and does not need an administrator. Pairing stays in the Windows Bluetooth settings; PadStatus opens the right page.' },
 ];
 const SHAPES = [
   { k: 'tri', x: 150, y: 180, s: 68, c: '#b3bac6', r: -12 },

@@ -14,9 +14,9 @@ Os pacotes ficam na página de [Releases](https://github.com/MarcosAntonio15243/
 
 ### Linux
 
-- **Debian, Ubuntu e derivados:** baixe o `.deb` e instale com `sudo apt install ./PadStatus_*.deb`.
-- **Fedora, openSUSE e derivados:** baixe o `.rpm` e instale com `sudo dnf install ./PadStatus-*.rpm`.
-- **Outras distribuições:** baixe a `.AppImage`, dê permissão de execução (`chmod +x PadStatus_*.AppImage`) e abra. Na primeira vez, se os botões do controle não acenderem no desenho, clique em **Permitir acesso** na tela do controle: o app pede a senha do administrador para instalar a regra de acesso (o `.deb` e o `.rpm` já instalam).
+- **Debian, Ubuntu e derivados:** baixe o `.deb` e instale com `sudo apt install ./padstatus_*.deb`.
+- **Fedora, openSUSE e derivados:** baixe o `.rpm` e instale com `sudo dnf install ./padstatus-*.rpm`.
+- **Outras distribuições:** baixe a `.AppImage`, dê permissão de execução (`chmod +x padstatus_*.AppImage`) e abra. Na primeira vez, se os botões do controle não acenderem no desenho, clique em **Permitir acesso** na tela do controle: o app pede a senha do administrador para instalar a regra de acesso (o `.deb` e o `.rpm` já instalam).
 
 No Wayland o app roda pelo XWayland (para o overlay se posicionar). O atalho de teclado usa o portal GlobalShortcuts quando o ambiente tem (KDE, GNOME 48+, Hyprland); onde não tem, crie um atalho do sistema para `padstatus --overlay`. A combinação de botões no controle funciona em qualquer caso.
 
@@ -27,6 +27,10 @@ Baixe o `PadStatus_*_x64-setup.exe` e instale (não pede administrador). O Windo
 - **DualShock 4, DualSense, Pro Controller e Joy-Con:** pelo cabo ou pareados nas configurações de Bluetooth do Windows. Bateria, botões, vibração e luz (a vibração e a luz ainda não funcionam nos controles Nintendo).
 - **Xbox e compatíveis (como os 8BitDo no modo X-input):** pelo XInput, com a bateria em níveis (cheia, média, baixa).
 - Parear, conectar e ligar o Bluetooth ficam com as configurações do Windows; **Parear controle** abre a página certa.
+
+### Atualizações
+
+O app procura versões novas ao abrir e avisa quando há uma. Em **Configurações › Sobre › Atualizações** ele baixa e instala o pacote do mesmo tipo do instalado (`.deb`, `.rpm`, AppImage ou o instalador do Windows) e reinicia. As atualizações são assinadas.
 
 ## Desenvolvimento
 
@@ -83,6 +87,16 @@ cd app && npm run build:windows    # app/src-tauri/target/x86_64-pc-windows-msvc
 ```
 
 Para só conferir se compila para Windows: `cargo xwin check --target x86_64-pc-windows-msvc` em `app/src-tauri`.
+
+### Publicar uma versão
+
+O GitHub Actions faz tudo a partir de uma tag. Em cada PR, o `CI` roda os testes e compila no Linux e no Windows. A cada tag `vX.Y.Z`, o `Release` gera o `.deb`, o `.rpm`, a AppImage e o instalador do Windows, assina as atualizações e cria a Release como **rascunho**, com o `latest.json` que o updater do app consulta.
+
+1. Suba a versão em `app/package.json`, `app/src-tauri/Cargo.toml` e `app/src-tauri/tauri.conf.json`.
+2. Na `main`: `git tag v0.2.0 && git push origin v0.2.0`.
+3. Confira o rascunho na página de Releases e publique. Só depois de publicada a versão aparece para downloads e atualizações.
+
+O pipeline precisa do segredo `TAURI_SIGNING_PRIVATE_KEY` no repositório (a chave privada do updater, gerada com `npx tauri signer generate`); a pública fica em `tauri.conf.json`. Sem a chave privada não dá para publicar atualizações que os apps já instalados aceitem: guarde uma cópia fora da máquina.
 
 ### Modelos 3D
 

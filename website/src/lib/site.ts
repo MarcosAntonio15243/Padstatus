@@ -1,15 +1,15 @@
 export const VERSION = '0.2.0';
 export const BASE = '/padstatus';
-// TODO: real GitHub user once the repository exists.
-export const REPO = 'https://github.com/<usuario>/padstatus';
+export const REPO = 'https://github.com/MarcosAntonio15243/Padstatus';
 export const RELEASES = `${REPO}/releases/latest`;
 export const RELEASES_ALL = `${REPO}/releases`;
 export const ISSUES = `${REPO}/issues`;
-// Placeholder: full credits list (README section or a page) comes later.
-export const CREDITS = `${REPO}#credits`;
+// Full credits (author, link and license of each 3D model) live in the README.
+export const CREDITS = `${REPO}#créditos`;
+export const LICENSE = `${REPO}/blob/main/LICENSE`;
 export const PORTFOLIO = '/';
-// Pending: say "free and open source" only once the repository has a license.
-export const LICENSE_READY = false;
+// The repository is GPL-3.0: the site can say "free and open source".
+export const LICENSE_READY = true;
 
 export const asset = (p: string) => `${BASE}${p}`;
 

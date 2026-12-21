@@ -180,6 +180,11 @@ fn text(key: &str) -> (&'static str, &'static str, &'static str) {
             "Not available on this system yet",
             "Aún no disponible en este sistema",
         ),
+        "update_dev" => (
+            "A versão de desenvolvimento não se atualiza.",
+            "The development build does not update itself.",
+            "La versión de desarrollo no se actualiza.",
+        ),
         "overlay_none" => ("Nenhum controle conectado", "No controller connected", "Ningún control conectado"),
         _ => ("?", "?", "?"),
     }

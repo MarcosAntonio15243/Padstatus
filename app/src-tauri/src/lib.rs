@@ -22,10 +22,11 @@ use std::thread;
 use std::time::{Duration, Instant};
 use store::{now, HistoryEntry, Settings, Store};
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
-use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
+use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
+use tauri_plugin_updater::UpdaterExt;
 
 const POLL: Duration = Duration::from_secs(3);
 const SAMPLE_EVERY: u64 = 120;
@@ -336,6 +337,32 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Sen
     tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string())?
 }
 
+/// Versão nova publicada no GitHub (o latest.json da última Release).
+#[derive(Serialize)]
+struct UpdateInfo {
+    version: String,
+    notes: Option<String>,
+}
+
+/// Procura uma versão nova. A de desenvolvimento não se atualiza (não veio de um pacote).
+#[tauri::command]
+async fn check_update(app: AppHandle) -> Result<Option<UpdateInfo>, String> {
+    if cfg!(debug_assertions) {
+        return Err(tr("update_dev", &[]));
+    }
+    let update = app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?;
+    Ok(update.map(|u| UpdateInfo { version: u.version, notes: u.body }))
+}
+
+/// Baixa e instala a versão nova (o pacote do mesmo tipo do instalado) e reinicia o app.
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    let updater = app.updater().map_err(|e| e.to_string())?;
+    let Some(update) = updater.check().await.map_err(|e| e.to_string())? else { return Ok(()) };
+    update.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+    app.restart();
+}
+
 #[tauri::command]
 fn get_state(app: AppHandle) -> Snapshot {
     snapshot(app.state::<Arc<Shared>>().inner())
@@ -576,7 +603,14 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        // Nome fixo: no Linux o productName é "padstatus" (nome do pacote), mas a entrada de início é "PadStatus".
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .args(["--hidden"])
+                .app_name("PadStatus")
+                .build(),
+        )
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, ev| {
@@ -597,6 +631,8 @@ pub fn run() {
             pair_new,
             pair_pick,
             pair_cancel,
+            check_update,
+            install_update,
             set_pad_setting,
             set_settings,
             set_autostart,

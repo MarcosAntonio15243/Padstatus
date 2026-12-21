@@ -1475,6 +1475,35 @@ window.addEventListener('keydown', (e) => {
   if (!document.getElementById('dlg2').hidden) closePairHelp(); else closeDialog();
 });
 
+// ---------- Atualizações ----------
+// O núcleo consulta o latest.json da última Release no GitHub. Ao abrir, a busca é silenciosa e só
+// avisa quando há versão nova; o botão em Configurações › Sobre busca de novo ou instala.
+let updVersion = null;
+function setUpdate(text, btn, primary) {
+  document.getElementById('upd-status').textContent = text;
+  const b = document.getElementById('upd-btn');
+  b.textContent = btn;
+  b.classList.toggle('primary', !!primary);
+}
+async function checkUpdate(quiet) {
+  if (!quiet) setUpdate(t('updChecking'), t('updCheck'));
+  try {
+    const u = await invoke('check_update');
+    updVersion = u ? u.version : null;
+    if (u) { setUpdate(t('updAvailable', u.version), t('updInstall'), true); if (quiet) toast(t('updToast', u.version), 8000); }
+    else if (!quiet) setUpdate(t('updLatest'), t('updCheck'));
+  } catch (e) {
+    if (!quiet) setUpdate(t('updFailed', e), t('updCheck'));
+  }
+}
+async function updateAction() {
+  if (!updVersion) return checkUpdate(false);
+  const b = document.getElementById('upd-btn');
+  b.classList.add('busy');
+  setUpdate(t('updInstalling'), t('updInstall'), true);
+  try { await invoke('install_update'); } catch (e) { setUpdate(t('updFailed', e), t('updInstall'), true); } finally { b.classList.remove('busy'); }
+}
+
 // ---------- Bluetooth ----------
 const openBtSettings = () => invoke('open_bt_settings');
 async function turnBluetoothOn() {
@@ -1593,6 +1622,7 @@ pads['cv-map'].afterRender = drawMap;
 if (T) {
   // Depois do primeiro desenho (com os modelos 3D carregados), a tela de carregamento dá lugar à janela.
   invoke('get_state').then((s) => { setState(s); return refresh(); }).then(warmUp).finally(() => invoke('ui_ready').catch(() => {}));
+  setTimeout(() => checkUpdate(true), 5000);
   T.app.getVersion().then((v) => { document.getElementById('app-version').textContent = t('version', v); document.getElementById('cred-ver').textContent = t('versionN', v); });
 } else refresh();
 (function loop() { if (homePad && homeOpen && !document.getElementById('home-a').hidden) homePad.tick();

@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, u
 import { gsap } from 'gsap';
 import { Logo, PadSilhouette } from './Logo';
 import { useOS } from '@/lib/useOS';
-import { RELEASES, RELEASES_ALL } from '@/lib/site';
+import { RELEASES, RELEASES_ALL, VERSION } from '@/lib/site';
 
 // One ring set per breakpoint (5 / 7 / 9 rings), centred on the app window; a mask clears them behind the text.
 const RING_SETS = [
@@ -136,19 +136,19 @@ export function Hero() {
         <motion.div className="mt-1.5 flex w-full flex-col gap-2.5 md:mt-1 md:w-auto md:flex-row md:justify-center" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6, ease }}>
           {/* Phones (by width) and phone visitors get the link to the download section, where they can send it to a PC. */}
           <a href="#download" className={`${getIt} ${os === 'mobile' ? '' : 'md:hidden'}`}>Get it for your PC</a>
-          {os !== 'mobile' && (os === 'linux' ? (
-            <a href={RELEASES} className={`${getIt} hidden md:flex`}>Download for Linux</a>
+          {os !== 'mobile' && (os === 'linux' || os === 'windows' ? (
+            <a href={RELEASES} className={`${getIt} hidden md:flex`}>{os === 'linux' ? 'Download for Linux' : 'Download for Windows'}</a>
           ) : (
-            <span aria-disabled className="hidden h-12 cursor-not-allowed items-center rounded-xl bg-[#d9dde4] px-6 font-bold text-subtle md:flex lg:h-[52px]">{os === 'windows' ? 'Windows · coming soon' : 'Not available for your system yet'}</span>
+            <span aria-disabled className="hidden h-12 cursor-not-allowed items-center rounded-xl bg-[#d9dde4] px-6 font-bold text-subtle md:flex lg:h-[52px]">Not available for your system yet</span>
           ))}
           <a href="#how-it-works" className="raised flex h-[50px] items-center justify-center rounded-xl px-6 font-bold transition hover:-translate-y-0.5 md:h-12 lg:h-[52px]">See how it works</a>
         </motion.div>
         <motion.span className="rounded-full bg-white/75 px-3 py-1 text-[13px] text-subtle backdrop-blur-sm md:text-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.75 }}>
-          <span className={os === 'mobile' ? '' : 'md:hidden'}>Desktop app · Linux now, Windows soon</span>
+          <span className={os === 'mobile' ? '' : 'md:hidden'}>Desktop app for Linux and Windows</span>
           <span className={os === 'mobile' ? 'hidden' : 'hidden md:inline'}>
-            {os === 'linux' && <>Linux (.deb) available now · Windows coming soon</>}
-            {os === 'windows' && <>In final testing · <a href={RELEASES} className="font-semibold text-brand">Get the Linux version</a></>}
-            {os === 'other' && <>Linux (.deb) available now · <a href={RELEASES_ALL} className="font-semibold text-brand">See all downloads</a></>}
+            {os === 'linux' && <>v{VERSION} · .deb, .rpm and AppImage · also for Windows</>}
+            {os === 'windows' && <>v{VERSION} · for Windows 10 and 11 · also for Linux</>}
+            {os === 'other' && <>Linux and Windows available now · <a href={RELEASES_ALL} className="font-semibold text-brand">See all downloads</a></>}
           </span>
         </motion.span>
       </div>
