@@ -197,7 +197,7 @@ Settings and history: `~/.config/padstatus/state.json` (Linux) or `%APPDATA%\pad
 
 ## Credits
 
-- DualShock 4: "[DualShock 4 PlayStation Controller](https://sketchfab.com/3d-models/dualshock-4-playstation-controller-e3c2f0dc16524fc19cdde45bad1de1a9)" by [shaielwolf](https://sketchfab.com/shaielwolf), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Textures resized to 2048 px (except the sticks') and recompressed as lossless WebP or high-quality JPEG by `tools/ds4_glb.py`; mesh unchanged. The same script paints over the brand marks on the textures (PS logo, "SONY" and the back label) and turns the △ ○ ✕ □ symbols grey.
+- DualShock 4: "[DualShock 4 PlayStation Controller](https://sketchfab.com/3d-models/dualshock-4-playstation-controller-e3c2f0dc16524fc19cdde45bad1de1a9)" by [shaielwolf](https://sketchfab.com/shaielwolf), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Textures resized to 2048 px (except the sticks') and recompressed as high-quality WebP by `tools/ds4_glb.py`; mesh unchanged. The same script paints over the brand marks on the textures (PS logo, "SONY" and the back label) and turns the △ ○ ✕ □ symbols grey.
 - DualSense and Xbox: [3DControllerModels](https://github.com/CasperH2O/3DControllerModels) by Handheld Companion (CC0). The center button of both becomes a plain disc when packed (`--plain`), without the modeled logos.
 - Switch Pro, Joy-Con and generic controller: drawn in code in PadStatus.
 - [Figtree](https://github.com/erikdkennedy/figtree) font (OFL 1.1) and [Lucide](https://lucide.dev) icons (ISC).
