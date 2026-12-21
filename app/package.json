@@ -10,7 +10,6 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.13.0",
-    "@fontsource/open-sans": "5.2.5",
     "three": "0.128.0"
   }
 }
