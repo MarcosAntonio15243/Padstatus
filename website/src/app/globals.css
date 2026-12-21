@@ -12,13 +12,70 @@
   --color-brand-dark: #006cc1;
   --color-brand-soft: #e3effa;
   --color-amber: #e8930c;
+  --color-brand-text: #0078d7;
+  --color-brand-ink: #005a9e;
+  --color-brand-pale: #d6e8f8;
+  --color-surface: #ffffff;
+  --color-panel: #f8f9fb;
+  --color-tint: #f3f5f8;
+  --color-tint2: #e9ecf1;
+  --color-hero-mid: #f5f7fa;
+  --color-chip: #eceef2;
+  --color-line: #dde1e7;
+  --color-hair: #eef0f3;
+  --color-off: #d9dde4;
+  --color-dim: #d3d8e0;
+  --color-shape: #b3bac6;
+  --color-dot: #c9ced8;
+  --color-ok: #1a7f37;
+  --color-ok-bg: #e3f4e8;
+  --color-warn: #b45309;
+  --color-warn-bg: #fff4e5;
 }
 
+/* Shadow and hairline colours as RGB triplets, so each use keeps its own alpha. */
+:root { --sh: 16,24,40; --ring: 16,24,40; }
+
+/* Dark theme: set on <html> by the inline script in layout.tsx (system by default, or the visitor's pick).
+   Shadows go black and the 1px outlines turn into light hairlines, since shadows vanish on a dark page. */
+html.dark {
+  color-scheme: dark;
+  --sh: 0,0,0; --ring: 255,255,255;
+  --color-ink: #e8ebf1;
+  --color-muted: #aab1bf;
+  --color-subtle: #8b93a3;
+  --color-faint: #7d8596;
+  --color-base: #0f1218;
+  --color-well: #262b36;
+  --color-brand-soft: #16304a;
+  --color-brand-text: #3a9df0;
+  --color-brand-ink: #8cc8f7;
+  --color-brand-pale: #13263c;
+  --color-surface: #1a1e27;
+  --color-panel: #151922;
+  --color-tint: #222733;
+  --color-tint2: #1b1f28;
+  --color-hero-mid: #12151c;
+  --color-chip: #262b36;
+  --color-line: #262b36;
+  --color-hair: #232833;
+  --color-off: #262b36;
+  --color-dim: #3a4150;
+  --color-shape: #3a4150;
+  --color-dot: #2c323e;
+  --color-ok: #4cc27a;
+  --color-ok-bg: #14301f;
+  --color-warn: #f0b45a;
+  --color-warn-bg: #3a2a12;
+}
+/* Blue text needs a lighter blue on the dark page; buttons keep the app's blue. */
+html.dark .text-brand, html.dark .hover\:text-brand:hover { color: var(--color-brand-text); }
+
 /* Layers from the app: sunken wells, raised surfaces, pill tags. */
-@utility raised { background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 0 0 1px rgba(16,24,40,.06); }
-@utility raised-lg { background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 14px 30px -16px rgba(16,24,40,.3), 0 0 0 1px rgba(16,24,40,.06); }
-@utility sunken { background: var(--color-well); box-shadow: inset 0 1px 3px rgba(16,24,40,.10), inset 0 0 0 1px rgba(16,24,40,.04); }
-@utility tag { display: inline-block; padding: 8px 18px; border-radius: 999px; background: #fff; color: var(--color-muted); font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 14px -6px rgba(16,24,40,.22), 0 0 0 1px rgba(16,24,40,.07); }
+@utility raised { background: var(--color-surface); box-shadow: 0 1px 2px rgba(var(--sh),.08), 0 0 0 1px rgba(var(--ring),.06); }
+@utility raised-lg { background: var(--color-surface); box-shadow: 0 1px 2px rgba(var(--sh),.05), 0 14px 30px -16px rgba(var(--sh),.3), 0 0 0 1px rgba(var(--ring),.06); }
+@utility sunken { background: var(--color-well); box-shadow: inset 0 1px 3px rgba(var(--sh),.10), inset 0 0 0 1px rgba(var(--ring),.04); }
+@utility tag { display: inline-block; padding: 8px 18px; border-radius: 999px; background: var(--color-surface); color: var(--color-muted); font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px rgba(var(--sh),.06), 0 6px 14px -6px rgba(var(--sh),.22), 0 0 0 1px rgba(var(--ring),.07); }
 @utility btn-primary { background: var(--color-brand); color: #fff; box-shadow: 0 6px 16px rgba(0,120,215,.35), inset 0 1px 0 rgba(255,255,255,.25); }
 
 html { background: var(--color-base); }

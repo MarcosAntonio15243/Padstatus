@@ -23,9 +23,15 @@ export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
 };
 
+// Runs before the first paint so a dark visit never flashes white (see Theme.tsx).
+const THEME_JS = `try{var t=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={figtree.variable}>
+    <html lang="en" className={figtree.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_JS }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>
