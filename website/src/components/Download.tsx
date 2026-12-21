@@ -5,7 +5,7 @@ import { Reveal } from './Reveal';
 import { Shapes } from './Shapes';
 import { SectionHead } from './Logo';
 import { detectOS, type OS } from '@/lib/useOS';
-import { LICENSE_READY, RELEASES, RELEASES_ALL, VERSION } from '@/lib/site';
+import { FILES, LICENSE_READY, RELEASES_ALL, VERSION } from '@/lib/site';
 
 type Pick = 'linux' | 'windows';
 const SHAPES = [
@@ -94,7 +94,7 @@ export function Download() {
             </button>
           ))}
           {/* Fixed width from the tablet up: switching platforms never resizes the card. */}
-          <a href={phone ? undefined : RELEASES} aria-disabled={!live} role={phone ? 'button' : undefined} tabIndex={phone ? 0 : undefined}
+          <a href={phone ? undefined : linux ? FILES.deb : FILES.windows} aria-disabled={!live} role={phone ? 'button' : undefined} tabIndex={phone ? 0 : undefined}
             onClick={phone ? send : undefined} onKeyDown={phone ? (e) => e.key === 'Enter' && send() : undefined}
             className={`relative flex min-h-[50px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl text-[15px] font-bold whitespace-nowrap transition-colors max-[339px]:basis-full md:w-[260px] md:flex-none md:rounded-[13px] md:text-[17px] ${live ? 'btn-primary hover:bg-brand-dark' : 'cursor-not-allowed bg-[#d9dde4] text-subtle'}`}>
             {phone && <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" /></svg>}
@@ -108,7 +108,7 @@ export function Download() {
         <div className="relative grid w-full grid-cols-[minmax(0,1fr)]">
           <motion.div className="col-start-1 row-start-1 flex w-full flex-col items-center gap-4 md:gap-[1.2rem]" aria-hidden={!linux} inert={!linux}
             initial={false} animate={{ opacity: linux ? 1 : 0, y: linux ? 0 : -8 }} transition={{ duration: 0.25 }}>
-            <span className={note}>v{VERSION} · .deb for Ubuntu, Debian and Mint, .rpm for Fedora, AppImage for the rest</span>
+            <span className={note}>v{VERSION} · .deb for Ubuntu, Debian and Mint · <a href={FILES.rpm} className="font-semibold text-brand hover:underline">.rpm for Fedora</a> · <a href={FILES.appimage} className="font-semibold text-brand hover:underline">AppImage for the rest</a></span>
             {/* The command scrolls sideways; the copy button stays on the right. */}
             <div className="flex w-full max-w-[460px] items-center gap-1 rounded-xl bg-[#f3f5f8] py-[3px] pr-[3px] pl-3 shadow-[inset_0_1px_3px_rgba(16,24,40,.08)]">
               <code className="min-w-0 flex-1 overflow-x-auto py-2 text-left font-mono text-[.85rem] whitespace-nowrap [mask-image:linear-gradient(90deg,#000_85%,transparent_100%)] md:text-[.9rem]">{APT}</code>
