@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>PadStatus overlay</title>
+<style>
+@font-face{font-family:"Figtree";font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:700;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:800;src:url(fonts/figtree-latin-800-normal.woff2) format("woff2")}
+/* Cartões no estilo dos toasts do Sonner (shadcn/ui). A janela tem a altura exata deles (overlay.rs). */
+:root{--red:#dc2626;--orange:#ea580c;--yellow:#ca8a04;--green:#16a34a;--card:#fff;--edge:#e6e8ee;--ink:#1b1f27;--sub:#6b7280}
+/* Tema escuro (overlay.js põe data-theme conforme a configuração do app). */
+:root[data-theme=dark]{--red:#f87171;--orange:#fb923c;--yellow:#facc15;--green:#4ade80;--card:#23262d;--edge:#30343c;--ink:#eef0f4;--sub:#9aa1ad}
+html,body{margin:0;background:transparent;overflow:hidden;user-select:none;cursor:default}
+/* A janela encosta na borda da tela: o cartão fica a 24px dela e entra/sai deslizando por esse lado. */
+#stack{position:absolute;top:12px;bottom:12px;left:12px;right:24px;display:flex;flex-direction:column;gap:10px;opacity:var(--op,1);
+  transform:translateX(calc(100% + 40px));transition:transform .4s cubic-bezier(.21,1.02,.73,1)}
+#stack.left{left:24px;right:12px;transform:translateX(calc(-100% - 40px))}
+#stack.on{transform:none}
+#stack.out{transition-duration:.3s;transition-timing-function:ease-in}
+.toast{box-sizing:border-box;height:68px;padding:0 16px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--edge);border-radius:14px;
+  box-shadow:0 2px 4px rgba(16,24,40,.06),0 8px 20px rgba(16,24,40,.10);font:14px "Figtree",sans-serif;color:var(--ink)}
+.toast svg{flex:none;width:20px;height:20px}
+.txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.nm{font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds{font-size:13px;line-height:20px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds b{font-weight:600}
+</style>
+</head><body>
+<div id="stack"></div>
+<script src="overlay.js"></script>
+</body></html>

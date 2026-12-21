@@ -1,0 +1,58 @@
+# A cada tag vX.Y.Z: gera os pacotes de todos os sistemas suportados, assina as atualizações e cria
+# a Release como rascunho, com o latest.json que o updater do app consulta. Publicar o rascunho
+# (depois de conferir) é o que libera a versão para downloads e atualizações.
+#
+# Segredo necessário no repositório: TAURI_SIGNING_PRIVATE_KEY (a chave privada do updater; a
+# pública está em app/src-tauri/tauri.conf.json).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04   # .deb, .rpm e AppImage
+          - os: windows-latest # instalador NSIS
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependências do Tauri (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev rpm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - name: Dependências do app
+        working-directory: app
+        run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          projectPath: app
+          tauriScript: npm run tauri
+          # Os arquivos .sig das atualizações só saem no pipeline (localmente o build não precisa da chave).
+          args: --config '{"bundle":{"createUpdaterArtifacts":true}}'
+          tagName: ${{ github.ref_name }}
+          releaseName: PadStatus ${{ github.ref_name }}
+          releaseBody: Veja as mudanças desta versão abaixo. / See the changes in this version below.
+          releaseDraft: true
+          includeUpdaterJson: true

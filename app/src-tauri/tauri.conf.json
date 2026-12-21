@@ -1,0 +1,94 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PadStatus",
+  "version": "0.2.0",
+  "identifier": "dev.marcos.padstatus",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "PadStatus",
+        "url": "index.html",
+        "width": 1200,
+        "height": 841,
+        "minWidth": 800,
+        "minHeight": 561,
+        "decorations": false,
+        "visible": false,
+        "center": true
+      },
+      {
+        "label": "overlay",
+        "title": "PadStatus overlay",
+        "url": "overlay.html",
+        "width": 420,
+        "height": 300,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": true,
+        "focus": false,
+        "visible": false,
+        "shadow": false
+      },
+      {
+        "label": "splash",
+        "title": "PadStatus",
+        "url": "splash.html",
+        "width": 760,
+        "height": 420,
+        "decorations": false,
+        "resizable": false,
+        "center": true,
+        "visible": false,
+        "skipTaskbar": false,
+        "shadow": true
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' blob: data:",
+        "font-src": "'self'",
+        "connect-src": "'self' blob: ipc: http://ipc.localhost",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      },
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "Utility",
+    "shortDescription": "Bateria e botões dos controles conectados",
+    "icon": [
+      "icons/icon.png",
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ4RTJGNDk0N0JGRTQ2Q0QKUldUTlJ2NTdsUFRpU09xaUxzbW91QmFtT2FMR2xRNm5wdk01SmxwNmI5bVFQVHNyTE9SV2lHM24K",
+      "endpoints": [
+        "https://github.com/MarcosAntonio15243/Padstatus/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

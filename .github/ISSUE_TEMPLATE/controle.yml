@@ -1,0 +1,38 @@
+name: Controle com problema / Controller problem
+description: O controle não foi reconhecido, não mostra bateria ou se comporta de um jeito estranho. / The controller isn't recognized, shows no battery or acts strangely.
+labels: [controle]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportar! Pelo botão **Ajuda › Reportar problema** do app, o diagnóstico já vem preenchido.
+        Thanks for reporting! Using **Help › Report a problem** in the app fills in the diagnostics for you.
+  - type: input
+    id: controle
+    attributes:
+      label: Controle / Controller
+      description: Marca e modelo (ex.: 8BitDo Ultimate, Switch Pro). / Brand and model.
+    validations:
+      required: true
+  - type: dropdown
+    id: conexao
+    attributes:
+      label: Conexão / Connection
+      options: [USB, Bluetooth, Receptor sem fio / Wireless dongle]
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que aconteceu? / What happened?
+      description: O que você esperava e o que o app mostrou. / What you expected and what the app showed.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostico
+    attributes:
+      label: Diagnóstico / Diagnostics
+      description: Ajuda › Copiar diagnóstico. / Help › Copy diagnostics.
+      render: text
+    validations:
+      required: true
