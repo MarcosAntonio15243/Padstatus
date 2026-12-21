@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { Providers } from '@/components/Providers';
-import { asset } from '@/lib/site';
+import { asset, SITE_URL } from '@/lib/site';
 import './globals.css';
 
 // Figtree (OFL) copied from app/ui/fonts by scripts/copy-assets.mjs; no Google Fonts.
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   title: 'PadStatus · Your controllers, always in sight',
   description: 'Battery, charging and connection for every gamepad on your PC, without missing a moment of play.',
   icons: { icon: asset('/favicon.png') },
+  alternates: { canonical: SITE_URL },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
