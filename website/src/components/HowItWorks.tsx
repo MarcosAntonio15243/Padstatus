@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Reveal } from './Reveal';
 import { SectionHead } from './Logo';
+import { useIsDark } from './Theme';
 import { asset } from '@/lib/site';
 
 // Side waves from the canvas: per wave, the four controls (C) and ends (E) of one 560-unit period.
@@ -37,6 +38,8 @@ const MORE = ['Battery history', 'Drift test', 'Bluetooth pairing', '3D models',
 
 export function HowItWorks() {
   const shot = useRef<HTMLImageElement>(null);
+  // The print of the app follows the page's theme.
+  const pic = useIsDark() ? '/shortcuts-dark' : '/shortcuts';
   const [full, setFull] = useState(false);
   useEffect(() => {
     if (!full) return;
@@ -114,9 +117,9 @@ export function HowItWorks() {
             </g>
           </svg>
           <picture>
-            <source srcSet={asset('/shortcuts.avif')} type="image/avif" />
+            <source srcSet={asset(`${pic}.avif`)} type="image/avif" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={shot} src={asset('/shortcuts.webp')} alt="PadStatus, Shortcuts tab of a DualSense" width={1600} height={1040} loading="lazy" decoding="async"
+            <img ref={shot} src={asset(`${pic}.webp`)} alt="PadStatus, Shortcuts tab of a DualSense" width={1600} height={1040} loading="lazy" decoding="async"
               className="absolute top-5 left-1/2 w-[calc(100%-28px)] -translate-x-1/2 rounded-[10px] md:top-14 md:w-[min(960px,calc(100%-32px))] md:rounded-[18px] shadow-[0_0_0_1px_rgba(var(--ring),.08),0_40px_80px_-30px_rgba(16,40,80,.4)]" />
           </picture>
           <div className="absolute inset-x-0 bottom-0 h-9 md:h-[140px]" style={{ background: 'linear-gradient(180deg,transparent,var(--color-base))' }} />
@@ -129,9 +132,9 @@ export function HowItWorks() {
             <motion.div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/80 p-3 backdrop-blur-sm" role="dialog" aria-modal aria-label="PadStatus, Shortcuts tab of a DualSense"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setFull(false)}>
               <picture>
-                <source srcSet={asset('/shortcuts.avif')} type="image/avif" />
+                <source srcSet={asset(`${pic}.avif`)} type="image/avif" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={asset('/shortcuts.webp')} alt="PadStatus, Shortcuts tab of a DualSense" width={1600} height={1040} className="max-h-full w-full rounded-[10px] object-contain" />
+                <img src={asset(`${pic}.webp`)} alt="PadStatus, Shortcuts tab of a DualSense" width={1600} height={1040} className="max-h-full w-full rounded-[10px] object-contain" />
               </picture>
               <button className="raised absolute top-3 right-3 flex size-11 cursor-pointer items-center justify-center rounded-xl" aria-label="Close" autoFocus onClick={() => setFull(false)}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>

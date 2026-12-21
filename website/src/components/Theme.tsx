@@ -41,6 +41,20 @@ export function useTheme() {
   return { pick, dark, choose };
 }
 
+// Whether the page is dark right now, for pictures that come in a light and a dark version.
+export function useIsDark() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const html = document.documentElement;
+    const read = () => setDark(html.classList.contains('dark'));
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
+  }, []);
+  return dark;
+}
+
 // Header button: shows the theme in use and opens a menu with the three choices.
 export function ThemeButton({ pick, dark, choose }: ReturnType<typeof useTheme>) {
   const [open, setOpen] = useState(false);
