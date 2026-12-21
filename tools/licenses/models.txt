@@ -1,0 +1,11 @@
+3D controller models (app/ui/models/)
+
+DualShock 4: "DualShock 4 PlayStation Controller" by shaielwolf
+https://sketchfab.com/3d-models/dualshock-4-playstation-controller-e3c2f0dc16524fc19cdde45bad1de1a9
+Licensed under Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Changes: textures resized and recompressed; brand marks painted over; face button symbols turned grey.
+
+DualSense and Xbox controller: 3DControllerModels by Handheld Companion
+https://github.com/CasperH2O/3DControllerModels
+Dedicated to the public domain under CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Changes: meshes repacked; the center button replaced by a plain disc.

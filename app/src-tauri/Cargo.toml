@@ -3,6 +3,7 @@ name = "padstatus"
 version = "0.2.0"
 description = "Acompanha os controles conectados ao PC"
 edition = "2021"
+publish = false
 
 [lib]
 name = "padstatus_lib"
