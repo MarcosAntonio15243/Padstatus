@@ -3,6 +3,14 @@ export const BASE = '/padstatus';
 export const REPO = 'https://github.com/MarcosAntonio15243/Padstatus';
 export const RELEASES = `${REPO}/releases/latest`;
 export const RELEASES_ALL = `${REPO}/releases`;
+// Direct downloads of this version's packages (the names the release pipeline gives them).
+const DL = `${REPO}/releases/download/v${VERSION}`;
+export const FILES = {
+  deb: `${DL}/padstatus_${VERSION}_amd64.deb`,
+  rpm: `${DL}/padstatus-${VERSION}-1.x86_64.rpm`,
+  appimage: `${DL}/padstatus_${VERSION}_amd64.AppImage`,
+  windows: `${DL}/PadStatus_${VERSION}_x64-setup.exe`,
+};
 export const ISSUES = `${REPO}/issues`;
 // Full credits (author, link and license of each 3D model) live in the README.
 export const CREDITS = `${REPO}#credits`;

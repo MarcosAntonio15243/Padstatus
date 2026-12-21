@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, u
 import { gsap } from 'gsap';
 import { Logo, PadSilhouette } from './Logo';
 import { useOS } from '@/lib/useOS';
-import { RELEASES, RELEASES_ALL, VERSION } from '@/lib/site';
+import { FILES, RELEASES_ALL, VERSION } from '@/lib/site';
 
 // One ring set per breakpoint (5 / 7 / 9 rings), centred on the app window; a mask clears them behind the text.
 const RING_SETS = [
@@ -31,7 +31,7 @@ const CARDS = [
   { name: 'DualSense', pct: 60, body: '#ffffff', edge: '#c9ced8', stick: '#2b2f37' },
   { name: 'Xbox controller', pct: 10, body: '#3a3f48', edge: '#262a31', stick: '#1c1f25' },
 ];
-const LINKS = [['How it works', '#how-it-works'], ['In use', '#in-use'], ['Compatibility', '#compatibility'], ['FAQ', '#faq']];
+const LINKS = [['How it works', '#how-it-works'], ['In use', '#in-use'], ['Compatibility', '#compatibility'], ['Download', '#download'], ['FAQ', '#faq']];
 const ease = [0.22, 1, 0.36, 1] as const;
 
 // Transparent over the hero; once the page scrolls it stays on top with a white background.
@@ -62,7 +62,8 @@ function Nav() {
         {menu && (
           <motion.div id="menu" className="absolute inset-x-3 top-16 flex flex-col rounded-[18px] bg-white p-2 text-[1rem] font-bold shadow-[0_1px_2px_rgba(16,24,40,.06),0_24px_48px_-18px_rgba(16,24,40,.35),0_0_0_1px_rgba(16,24,40,.06)] md:hidden"
             initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-            {LINKS.map(([t, h]) => <a key={t} href={h} onClick={close} className="px-3.5 leading-[48px]">{t}</a>)}
+            {/* Download is the button below, not a link in the list. */}
+            {LINKS.filter(([t]) => t !== 'Download').map(([t, h]) => <a key={t} href={h} onClick={close} className="px-3.5 leading-[48px]">{t}</a>)}
             <a href="#download" onClick={close} className="btn-primary mt-1.5 flex h-12 items-center justify-center rounded-xl">Download</a>
           </motion.div>
         )}
@@ -137,7 +138,7 @@ export function Hero() {
           {/* Phones (by width) and phone visitors get the link to the download section, where they can send it to a PC. */}
           <a href="#download" className={`${getIt} ${os === 'mobile' ? '' : 'md:hidden'}`}>Get it for your PC</a>
           {os !== 'mobile' && (os === 'linux' || os === 'windows' ? (
-            <a href={RELEASES} className={`${getIt} hidden md:flex`}>{os === 'linux' ? 'Download for Linux' : 'Download for Windows'}</a>
+            <a href={os === 'linux' ? FILES.deb : FILES.windows} className={`${getIt} hidden md:flex`}>{os === 'linux' ? 'Download for Linux' : 'Download for Windows'}</a>
           ) : (
             <span aria-disabled className="hidden h-12 cursor-not-allowed items-center rounded-xl bg-[#d9dde4] px-6 font-bold text-subtle md:flex lg:h-[52px]">Not available for your system yet</span>
           ))}
