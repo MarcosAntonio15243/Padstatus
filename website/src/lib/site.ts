@@ -5,7 +5,7 @@ export const RELEASES = `${REPO}/releases/latest`;
 export const RELEASES_ALL = `${REPO}/releases`;
 export const ISSUES = `${REPO}/issues`;
 // Full credits (author, link and license of each 3D model) live in the README.
-export const CREDITS = `${REPO}#créditos`;
+export const CREDITS = `${REPO}#credits`;
 export const LICENSE = `${REPO}/blob/main/LICENSE`;
 export const PORTFOLIO = '/';
 // The repository is GPL-3.0: the site can say "free and open source".
