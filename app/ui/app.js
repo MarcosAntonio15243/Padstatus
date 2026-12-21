@@ -413,6 +413,13 @@ function openCredits() {
   document.getElementById('cfg-pane').scrollTop = 0;
   anim(document.querySelector('.cred-col'), [{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0' }], { duration: 200, easing: EASE_IN });
 }
+// Licenças completas (licenses.txt, gerado por tools/licenses.sh), carregadas só quando abertas.
+async function toggleLicenses() {
+  const box = document.getElementById('lic-text');
+  box.hidden = !box.hidden;
+  document.getElementById('lic-toggle').textContent = t(box.hidden ? 'credAllRow' : 'credAllHide');
+  if (!box.hidden && !box.textContent) box.textContent = await fetch('licenses.txt').then((r) => r.text()).catch(() => '');
+}
 function closeCredits() { document.getElementById('cfg-pane').classList.remove('credits'); }
 function openHome(auto = false) {
   if (homeOpen) return;

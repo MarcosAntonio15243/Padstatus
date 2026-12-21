@@ -505,6 +505,10 @@ html,body{overflow:hidden;height:100%}
 .home-num{border-radius:16px;box-shadow:0 3px 9px rgba(0,120,215,.3)}
 /* Créditos: outra coluna dentro das Configurações (cfg-pane.credits). */
 .cred-col{display:none}
+.prow.link{cursor:pointer}
+.prow.link:hover{background:var(--hover)}
+.lic-text{margin:0;border-top:1.5px solid var(--divider);padding:20px 27px;max-height:520px;overflow:auto;font:15px/1.5 ui-monospace,monospace;color:var(--text2);white-space:pre-wrap;overscroll-behavior:contain}
+.lic-text[hidden]{display:none}
 #cfg-pane.credits>.cfg-col:not(.cred-col){display:none}
 #cfg-pane.credits>.cred-col{display:flex;gap:30px}
 .cred-crumb{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:600;margin-top:18px}
@@ -874,6 +878,11 @@ html,body{overflow:hidden;height:100%}
       <div class="prow"><div class="ctx"><b>Tauri</b><small data-i18n="credTauri"></small></div><span class="lic">MIT / Apache 2.0</span></div>
       <div class="prow"><div class="ctx"><b>zbus</b><small data-i18n="credZbus"></small></div><span class="lic">MIT</span></div>
     </div></div>
+    <div class="grp"><div class="grp-t" data-i18n="credAll"></div><div class="grp-c">
+      <div class="prow link" data-on="toggleLicenses"><div class="ctx"><b id="lic-toggle" data-i18n="credAllRow"></b><small data-i18n="credAllDesc"></small></div></div>
+      <pre class="lic-text" id="lic-text" hidden></pre>
+    </div></div>
+    <div class="grp"><div class="grp-t" data-i18n="credMarks"></div><div class="note cred-note" data-i18n="credMarksText"></div></div>
   </div></div>
 </div>
 
