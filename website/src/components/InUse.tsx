@@ -16,7 +16,7 @@ const RINGS = [
 const card: Variants = { off: { opacity: 0, y: 32 }, on: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.7, delay: i * 0.15, ease } }) };
 const slide: Variants = { off: { opacity: 0, x: 40 }, on: { opacity: 1, x: 0, transition: { duration: 0.7, delay: 0.55, ease } } };
 const drop: Variants = { off: { opacity: 0, y: -36 }, on: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 260, damping: 20, delay: 0.8 } } };
-const shadow = 'shadow-[0_1px_2px_rgba(16,24,40,.06),0_18px_36px_-18px_rgba(16,24,40,.35),0_0_0_1px_rgba(16,24,40,.06)]';
+const shadow = 'shadow-[0_1px_2px_rgba(var(--sh),.06),0_18px_36px_-18px_rgba(var(--sh),.35),0_0_0_1px_rgba(var(--ring),.06)]';
 const Icon = ({ d, className }: { d: string; className?: string }) => (
   <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 );
@@ -38,15 +38,15 @@ function Signal({ side }: { side: 'left' | 'right' }) {
 // 1 · Before you play: pairing card.
 function Pairing() {
   return (
-    <div className="flex size-full items-center justify-center shadow-[inset_0_-1px_0_rgba(16,24,40,.06)]" style={{ background: 'linear-gradient(180deg,#f3f5f8,#e6e9ef)' }}>
-      <div className={`flex w-4/5 max-w-[290px] flex-col gap-2.5 rounded-[14px] bg-white p-3 ${shadow}`}>
+    <div className="flex size-full items-center justify-center shadow-[inset_0_-1px_0_rgba(var(--sh),.06)]" style={{ background: 'linear-gradient(180deg,var(--color-tint),var(--color-tint2))' }}>
+      <div className={`flex w-4/5 max-w-[290px] flex-col gap-2.5 rounded-[14px] bg-surface p-3 ${shadow}`}>
         <div className="flex items-center justify-between"><span className="text-[13px] font-extrabold">Pair controller</span><Icon d="M7 7l10 10-5 5V2l5 5L7 17" className="text-brand" /></div>
-        <div className="flex items-center gap-2.5 rounded-[10px] bg-[#f3f5f8] p-2">
+        <div className="flex items-center gap-2.5 rounded-[10px] bg-tint p-2">
           <PadSilhouette body="#ffffff" edge="#c9ced8" stick="#2b2f37" width={44} />
-          <div className="flex flex-1 flex-col"><span className="text-xs font-extrabold">DualSense</span><span className="text-[11px] font-semibold text-[#1a7f37]">Ready to pair</span></div>
+          <div className="flex flex-1 flex-col"><span className="text-xs font-extrabold">DualSense</span><span className="text-[11px] font-semibold text-ok">Ready to pair</span></div>
           <span className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white">Pair</span>
         </div>
-        <div className="flex items-center gap-2 px-2 text-[11px] text-faint"><span className="size-1.5 rounded-full bg-[#b3bac6]" /><span className="size-1.5 rounded-full bg-[#d3d8e0]" />Looking for more</div>
+        <div className="flex items-center gap-2 px-2 text-[11px] text-faint"><span className="size-1.5 rounded-full bg-shape" /><span className="size-1.5 rounded-full bg-dim" />Looking for more</div>
       </div>
     </div>
   );
@@ -61,7 +61,7 @@ function Overlay() {
         <path d="M150 130L190 40h20l40 90z" fill="#3b3550" />
         <path d="M200 46v12M200 70v18M200 100v26" stroke="#e7d9a8" strokeWidth="3" strokeLinecap="round" />
       </svg>
-      <motion.div variants={slide} className="absolute top-3 right-3 flex w-[64%] max-w-[230px] flex-col gap-[7px] rounded-xl bg-white/90 p-2.5 shadow-[0_18px_36px_-14px_rgba(0,0,0,.5)] backdrop-blur-[10px]">
+      <motion.div variants={slide} className="absolute top-3 right-3 flex w-[64%] max-w-[230px] flex-col gap-[7px] rounded-xl bg-surface/90 p-2.5 shadow-[0_18px_36px_-14px_rgba(0,0,0,.5)] backdrop-blur-[10px]">
         {[['DualSense', 60, '#0078d7'], ['Xbox controller', 10, '#c42b1c']].map(([n, p, c]) => (
           <div key={n} className="flex items-center gap-2 text-xs font-bold">
             <span className="flex-1">{n}</span>
@@ -70,7 +70,7 @@ function Overlay() {
           </div>
         ))}
       </motion.div>
-      <span className="absolute bottom-3 left-3 inline-flex items-center gap-[7px] rounded-[10px] bg-white/90 px-[11px] py-1.5 text-xs font-bold text-ink">
+      <span className="absolute bottom-3 left-3 inline-flex items-center gap-[7px] rounded-[10px] bg-surface/90 px-[11px] py-1.5 text-xs font-bold text-ink">
         <Icon d="M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8" className="size-3.5 text-brand" />Your shortcut
       </span>
     </div>
@@ -99,7 +99,7 @@ function Lobby() {
           <div className="flex items-center justify-center rounded-[10px] bg-[rgba(50,60,86,.5)] px-1.5 py-2"><span className="size-[26px] rounded-full shadow-[inset_0_0_0_1.5px_#4a5675]" /></div>
         </div>
       </div>
-      <motion.div variants={drop} className="absolute right-3 bottom-3.5 flex w-[74%] max-w-[270px] gap-2.5 rounded-[14px] bg-white px-[13px] py-[11px] shadow-[0_22px_44px_-16px_rgba(0,0,0,.6),0_0_0_1px_rgba(16,24,40,.06)]">
+      <motion.div variants={drop} className="absolute right-3 bottom-3.5 flex w-[74%] max-w-[270px] gap-2.5 rounded-[14px] bg-surface px-[13px] py-[11px] shadow-[0_22px_44px_-16px_rgba(0,0,0,.6),0_0_0_1px_rgba(var(--ring),.06)]">
         <span className="flex size-[30px] flex-none items-center justify-center rounded-[10px] text-white" style={{ background: 'linear-gradient(145deg,#3a9df0,#0078d7)' }}><Icon d={PAD} /></span>
         <div className="flex flex-col gap-px text-xs"><span className="text-[11px] font-semibold text-subtle">PadStatus · now</span><b className="text-[13px]">Xbox controller at 10%</b><span className="text-muted">Charge it before your next match.</span></div>
       </motion.div>
@@ -122,7 +122,7 @@ export function InUse() {
             const Picture = PICTURES[i];
             return (
               <motion.article key={m.step} custom={i} variants={card} initial="off" whileInView="on" viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-                className="flex flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_1px_2px_rgba(16,24,40,.05),0_20px_40px_-28px_rgba(16,24,40,.3),0_0_0_1px_rgba(16,24,40,.06)] md:flex-row lg:flex-col">
+                className="flex flex-col overflow-hidden rounded-[22px] bg-surface shadow-[0_1px_2px_rgba(var(--sh),.05),0_20px_40px_-28px_rgba(var(--sh),.3),0_0_0_1px_rgba(var(--ring),.06)] md:flex-row lg:flex-col">
                 <div className="relative h-[200px] flex-none md:h-auto md:min-h-[230px] md:w-[300px] lg:h-[230px] lg:w-auto" aria-hidden><Picture /></div>
                 <div className="flex flex-col gap-1.5 px-[22px] pt-5 pb-6 md:justify-center">
                   <span className="inline-flex items-center gap-2 text-[13px] font-bold text-brand">

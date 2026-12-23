@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Reveal } from './Reveal';
 import { SectionHead } from './Logo';
+import { useIsDark } from './Theme';
 import { asset } from '@/lib/site';
 
 // Side waves from the canvas: per wave, the four controls (C) and ends (E) of one 560-unit period.
@@ -37,6 +38,8 @@ const MORE = ['Battery history', 'Drift test', 'Bluetooth pairing', '3D models',
 
 export function HowItWorks() {
   const shot = useRef<HTMLImageElement>(null);
+  // The print of the app follows the page's theme.
+  const pic = useIsDark() ? '/shortcuts-dark' : '/shortcuts';
   const [full, setFull] = useState(false);
   useEffect(() => {
     if (!full) return;
@@ -84,13 +87,13 @@ export function HowItWorks() {
           {FEATURES.map((f, i) => (
             <motion.div
               key={f.title}
-              className="flex gap-3.5 border-t border-[#dde1e7] py-4 md:flex-col md:gap-[.9rem] md:border-t-0 md:border-l md:px-[1.6rem] md:pt-[.4rem]"
+              className="flex gap-3.5 border-t border-line py-4 md:flex-col md:gap-[.9rem] md:border-t-0 md:border-l md:px-[1.6rem] md:pt-[.4rem]"
               initial="off" whileInView="on" viewport={{ once: true, margin: '0px 0px -15% 0px' }}
               variants={{ off: { opacity: 0, y: 24 }, on: { opacity: 1, y: 0, transition: { duration: 0.6, delay: i * 0.18 } } }}
             >
               <motion.span
                 className="flex size-10 flex-none items-center justify-center rounded-xl"
-                variants={{ off: { backgroundColor: '#e7eaf0', scale: 0.85 }, on: { backgroundColor: '#e3effa', scale: 1, transition: { duration: 0.5, delay: 0.25 + i * 0.18 } } }}
+                variants={{ off: { backgroundColor: 'var(--color-well)', scale: 0.85 }, on: { backgroundColor: 'var(--color-brand-soft)', scale: 1, transition: { duration: 0.5, delay: 0.25 + i * 0.18 } } }}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0078d7" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={f.icon} /></svg>
               </motion.span>
@@ -104,7 +107,7 @@ export function HowItWorks() {
 
         {/* the app's Shortcuts tab on a ring panel that fades into the page */}
         {/* phones: the whole screenshot inside the content, plus a button to open it full size */}
-        <div className="relative h-[250px] w-full overflow-hidden rounded-[22px] md:h-[clamp(320px,55vw,640px)] md:rounded-b-none md:rounded-t-[32px]" style={{ background: 'linear-gradient(180deg,#d6e8f8 0%,#e3effa 45%,#eef0f4 100%)' }}>
+        <div className="relative h-[250px] w-full overflow-hidden rounded-[22px] md:h-[clamp(320px,55vw,640px)] md:rounded-b-none md:rounded-t-[32px]" style={{ background: 'linear-gradient(180deg,var(--color-brand-pale) 0%,var(--color-brand-soft) 45%,var(--color-base) 100%)' }}>
           <svg className="absolute top-0 left-1/2 -ml-[700px]" width="1400" height="640" viewBox="0 0 1400 640" fill="none" aria-hidden>
             <circle cx="700" cy="700" r="380" stroke="rgba(0,120,215,.12)" strokeWidth="1.5" />
             <circle cx="700" cy="700" r="500" stroke="rgba(0,120,215,.09)" strokeWidth="1.5" />
@@ -114,12 +117,12 @@ export function HowItWorks() {
             </g>
           </svg>
           <picture>
-            <source srcSet={asset('/shortcuts.avif')} type="image/avif" />
+            <source srcSet={asset(`${pic}.avif`)} type="image/avif" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={shot} src={asset('/shortcuts.webp')} alt="PadStatus, Shortcuts tab of a DualSense" width={1600} height={1040} loading="lazy" decoding="async"
-              className="absolute top-5 left-1/2 w-[calc(100%-28px)] -translate-x-1/2 rounded-[10px] md:top-14 md:w-[min(960px,calc(100%-32px))] md:rounded-[18px] shadow-[0_0_0_1px_rgba(16,24,40,.08),0_40px_80px_-30px_rgba(16,40,80,.4)]" />
+            <img ref={shot} src={asset(`${pic}.webp`)} alt="PadStatus, Shortcuts tab of a DualSense" width={1600} height={1040} loading="lazy" decoding="async"
+              className="absolute top-5 left-1/2 w-[calc(100%-28px)] -translate-x-1/2 rounded-[10px] md:top-14 md:w-[min(960px,calc(100%-32px))] md:rounded-[18px] shadow-[0_0_0_1px_rgba(var(--ring),.08),0_40px_80px_-30px_rgba(16,40,80,.4)]" />
           </picture>
-          <div className="absolute inset-x-0 bottom-0 h-9 md:h-[140px]" style={{ background: 'linear-gradient(180deg,rgba(238,240,244,0),#eef0f4)' }} />
+          <div className="absolute inset-x-0 bottom-0 h-9 md:h-[140px]" style={{ background: 'linear-gradient(180deg,transparent,var(--color-base))' }} />
           <button className="raised absolute right-2.5 bottom-2.5 flex size-11 cursor-pointer items-center justify-center rounded-xl md:hidden" aria-label="View full screenshot" onClick={() => setFull(true)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
           </button>
@@ -129,9 +132,9 @@ export function HowItWorks() {
             <motion.div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/80 p-3 backdrop-blur-sm" role="dialog" aria-modal aria-label="PadStatus, Shortcuts tab of a DualSense"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setFull(false)}>
               <picture>
-                <source srcSet={asset('/shortcuts.avif')} type="image/avif" />
+                <source srcSet={asset(`${pic}.avif`)} type="image/avif" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={asset('/shortcuts.webp')} alt="PadStatus, Shortcuts tab of a DualSense" width={1600} height={1040} className="max-h-full w-full rounded-[10px] object-contain" />
+                <img src={asset(`${pic}.webp`)} alt="PadStatus, Shortcuts tab of a DualSense" width={1600} height={1040} className="max-h-full w-full rounded-[10px] object-contain" />
               </picture>
               <button className="raised absolute top-3 right-3 flex size-11 cursor-pointer items-center justify-center rounded-xl" aria-label="Close" autoFocus onClick={() => setFull(false)}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>

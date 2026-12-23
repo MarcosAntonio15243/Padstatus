@@ -16,23 +16,23 @@ const QA = [
   { q: 'Does it work on Windows?', a: 'Yes. The Windows installer covers Windows 10 and 11 and does not need an administrator. Pairing stays in the Windows Bluetooth settings; PadStatus opens the right page.' },
 ];
 const SHAPES = [
-  { k: 'tri', x: 150, y: 180, s: 68, c: '#b3bac6', r: -12 },
-  { k: 'circle', x: 1290, y: 190, s: 60, c: '#b3bac6' },
-  { k: 'square', x: 124, y: 588, s: 56, c: '#b3bac6', r: 14 },
-  { k: 'x', x: 1270, y: 620, s: 40, c: '#b3bac6' },
+  { k: 'tri', x: 150, y: 180, s: 68, c: 'var(--color-shape)', r: -12 },
+  { k: 'circle', x: 1290, y: 190, s: 60, c: 'var(--color-shape)' },
+  { k: 'square', x: 124, y: 588, s: 56, c: 'var(--color-shape)', r: 14 },
+  { k: 'x', x: 1270, y: 620, s: 40, c: 'var(--color-shape)' },
   { k: 'circle', x: 270, y: 380, s: 24, c: '#0078d7' },
   { k: 'tri', x: 1180, y: 425, s: 44, c: '#0078d7' },
   { k: 'square', x: 1347, y: 447, s: 34, c: '#e8930c', r: -10 },
   { k: 'x', x: 72, y: 312, s: 24, c: '#e8930c' },
-  { k: 'circle', x: 220, y: 760, s: 44, c: '#b3bac6' },
-  { k: 'tri', x: 1120, y: 785, s: 52, c: '#b3bac6', r: 18 },
+  { k: 'circle', x: 220, y: 760, s: 44, c: 'var(--color-shape)' },
+  { k: 'tri', x: 1120, y: 785, s: 52, c: 'var(--color-shape)', r: 18 },
   { k: 'dot', x: 1380, y: 80, s: 16, c: '' },
   { k: 'dot', x: 40, y: 840, s: 16, c: '' },
 ] as const;
 // Phones: four small shapes at the edges, almost still.
 const SHAPES_PHONE = [
-  { k: 'tri', x: 26, y: 52, s: 28, c: '#b3bac6', r: -12 },
-  { k: 'circle', x: 350, y: 70, s: 24, c: '#b3bac6' },
+  { k: 'tri', x: 26, y: 52, s: 28, c: 'var(--color-shape)', r: -12 },
+  { k: 'circle', x: 350, y: 70, s: 24, c: 'var(--color-shape)' },
   { k: 'x', x: 337, y: 157, s: 14, c: '#e8930c' },
   { k: 'circle', x: 30, y: 170, s: 12, c: '#0078d7' },
 ] as const;
@@ -53,10 +53,10 @@ export function Faq() {
             const on = open === i;
             return (
               <Reveal key={f.q} delay={i * 0.05} y={16}>
-                <div className={`rounded-2xl bg-white transition-shadow duration-300 ${on ? 'shadow-[0_1px_2px_rgba(16,24,40,.05),0_12px_28px_-14px_rgba(16,24,40,.25),0_0_0_1px_rgba(0,120,215,.25)]' : 'shadow-[0_1px_2px_rgba(16,24,40,.05),0_0_0_1px_rgba(16,24,40,.06)] hover:shadow-[0_1px_2px_rgba(16,24,40,.05),0_0_0_1px_rgba(16,24,40,.14)]'}`}>
+                <div className={`rounded-2xl bg-surface transition-shadow duration-300 ${on ? 'shadow-[0_1px_2px_rgba(var(--sh),.05),0_12px_28px_-14px_rgba(var(--sh),.25),0_0_0_1px_rgba(0,120,215,.25)]' : 'shadow-[0_1px_2px_rgba(var(--sh),.05),0_0_0_1px_rgba(var(--ring),.06)] hover:shadow-[0_1px_2px_rgba(var(--sh),.05),0_0_0_1px_rgba(var(--ring),.14)]'}`}>
                   <button className="flex min-h-14 w-full cursor-pointer items-center gap-[.8rem] py-3 pr-3 pl-4 text-left md:gap-4 md:px-[1.3rem] md:py-[1.15rem]" aria-expanded={on} onClick={() => setOpen(on ? -1 : i)}>
                     <span className="flex-1 text-[1rem] font-bold md:text-[1.02rem]">{f.q}</span>
-                    <motion.span className="flex size-8 flex-none md:size-[30px] items-center justify-center rounded-[9px]" animate={{ rotate: on ? 45 : 0, backgroundColor: on ? '#e3effa' : '#eef0f4', color: on ? '#0078d7' : '#4b5260' }} transition={{ duration: 0.25 }}>
+                    <motion.span className="flex size-8 flex-none md:size-[30px] items-center justify-center rounded-[9px]" animate={{ rotate: on ? 45 : 0, backgroundColor: on ? 'var(--color-brand-soft)' : 'var(--color-base)', color: on ? 'var(--color-brand-text)' : 'var(--color-muted)' }} transition={{ duration: 0.25 }}>
                       <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M7 1v12M1 7h12" /></svg>
                     </motion.span>
                   </button>
