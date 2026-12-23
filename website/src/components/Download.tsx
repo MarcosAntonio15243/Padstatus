@@ -9,10 +9,10 @@ import { FILES, LICENSE_READY, RELEASES_ALL, VERSION } from '@/lib/site';
 
 type Pick = 'linux' | 'windows';
 const SHAPES = [
-  { k: 'tri', x: 110, y: 94, s: 56, c: '#b3bac6', r: -14 },
-  { k: 'circle', x: 1010, y: 96, s: 48, c: '#b3bac6' },
-  { k: 'square', x: 86, y: 362, s: 44, c: '#b3bac6', r: 12 },
-  { k: 'x', x: 1016, y: 376, s: 32, c: '#b3bac6' },
+  { k: 'tri', x: 110, y: 94, s: 56, c: 'var(--color-shape)', r: -14 },
+  { k: 'circle', x: 1010, y: 96, s: 48, c: 'var(--color-shape)' },
+  { k: 'square', x: 86, y: 362, s: 44, c: 'var(--color-shape)', r: 12 },
+  { k: 'x', x: 1016, y: 376, s: 32, c: 'var(--color-shape)' },
   { k: 'circle', x: 220, y: 210, s: 18, c: '#0078d7' },
   { k: 'tri', x: 900, y: 248, s: 36, c: '#0078d7' },
   { k: 'square', x: 1073, y: 243, s: 26, c: '#e8930c', r: -10 },
@@ -58,11 +58,11 @@ export function Download() {
   const linux = pick === 'linux';
   const live = phone || pick !== null;
   const label = phone ? (linkDone ? 'Link copied' : 'Send to my PC') : linux ? 'Download for Linux' : 'Download for Windows';
-  const note = 'relative max-w-full rounded-xl bg-white/80 px-3 py-1.5 text-[.9rem] leading-[1.45] text-subtle backdrop-blur-sm md:text-[.92rem]';
+  const note = 'relative max-w-full rounded-xl bg-surface/80 px-3 py-1.5 text-[.9rem] leading-[1.45] text-subtle backdrop-blur-sm md:text-[.92rem]';
 
   return (
     <section id="download" className="w-[calc(100%-32px)] max-w-[1120px] md:w-[calc(100%-64px)]">
-      <Reveal className="relative mt-12 flex flex-col items-center gap-4 overflow-hidden rounded-3xl bg-white px-4 py-[2.4rem] text-center shadow-[0_1px_2px_rgba(16,24,40,.05),0_30px_60px_-36px_rgba(16,24,40,.25),0_0_0_1px_rgba(16,24,40,.06)] md:mt-20 md:gap-[1.2rem] md:rounded-[32px] md:px-8 md:py-16">
+      <Reveal className="relative mt-12 flex flex-col items-center gap-4 overflow-hidden rounded-3xl bg-surface px-4 py-[2.4rem] text-center shadow-[0_1px_2px_rgba(var(--sh),.05),0_30px_60px_-36px_rgba(var(--sh),.25),0_0_0_1px_rgba(var(--ring),.06)] md:mt-20 md:gap-[1.2rem] md:rounded-[32px] md:px-8 md:py-16">
         <svg className="absolute top-full left-1/2 -mt-[220px] -ml-[260px] size-[520px] max-w-none md:-mt-[420px] md:-ml-[500px] md:size-[1000px]" viewBox="0 0 1000 1000" fill="none" aria-hidden>
           <circle cx="500" cy="500" r="240" stroke="rgba(0,120,215,.08)" strokeWidth="1.5" />
           <circle cx="500" cy="500" r="330" stroke="rgba(0,120,215,.06)" strokeWidth="1.5" />
@@ -74,7 +74,7 @@ export function Download() {
         <Shapes list={[...SHAPES]} viewBox="0 0 1120 480" className="absolute inset-0 hidden size-full md:block" style={{ maskImage: 'radial-gradient(ellipse 42% 60% at 50% 50%, transparent 45%, #000 90%)' }} />
 
         {phone && (
-          <span className="relative inline-flex items-center gap-[7px] rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-bold text-[#005a9e]">
+          <span className="relative inline-flex items-center gap-[7px] rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-bold text-brand-ink">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{MONITOR}</svg>
             A desktop app for Linux and Windows
           </span>
@@ -88,7 +88,7 @@ export function Download() {
           {tabs.map((t) => (
             <button key={t.id} role="radio" aria-checked={pick === t.id} title={t.label} aria-label={t.label} onClick={() => setPick(t.id)}
               className={`relative flex size-[50px] flex-none cursor-pointer items-center justify-center gap-2 rounded-xl transition-colors max-[339px]:flex-1 md:size-[58px] md:rounded-[13px] ${pick === t.id ? 'text-brand' : 'text-muted hover:text-ink'}`}>
-              {pick === t.id && <motion.span layoutId="platform" className="absolute inset-0 rounded-[inherit] bg-white shadow-[0_1px_3px_rgba(16,24,40,.14),0_0_0_1px_rgba(16,24,40,.05)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              {pick === t.id && <motion.span layoutId="platform" className="absolute inset-0 rounded-[inherit] bg-surface shadow-[0_1px_3px_rgba(var(--sh),.14),0_0_0_1px_rgba(var(--ring),.05)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
               <span className="relative">{t.icon}</span>
               <span className="relative hidden text-sm font-bold max-[339px]:inline">{t.label}</span>
             </button>
@@ -96,7 +96,7 @@ export function Download() {
           {/* Fixed width from the tablet up: switching platforms never resizes the card. */}
           <a href={phone ? undefined : linux ? FILES.deb : FILES.windows} aria-disabled={!live} role={phone ? 'button' : undefined} tabIndex={phone ? 0 : undefined}
             onClick={phone ? send : undefined} onKeyDown={phone ? (e) => e.key === 'Enter' && send() : undefined}
-            className={`relative flex min-h-[50px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl text-[15px] font-bold whitespace-nowrap transition-colors max-[339px]:basis-full md:w-[260px] md:flex-none md:rounded-[13px] md:text-[17px] ${live ? 'btn-primary hover:bg-brand-dark' : 'cursor-not-allowed bg-[#d9dde4] text-subtle'}`}>
+            className={`relative flex min-h-[50px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl text-[15px] font-bold whitespace-nowrap transition-colors max-[339px]:basis-full md:w-[260px] md:flex-none md:rounded-[13px] md:text-[17px] ${live ? 'btn-primary hover:bg-brand-dark' : 'cursor-not-allowed bg-off text-subtle'}`}>
             {phone && <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" /></svg>}
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>{label}</motion.span>
@@ -110,7 +110,7 @@ export function Download() {
             initial={false} animate={{ opacity: linux ? 1 : 0, y: linux ? 0 : -8 }} transition={{ duration: 0.25 }}>
             <span className={note}>v{VERSION} · .deb for Ubuntu, Debian and Mint · <a href={FILES.rpm} className="font-semibold text-brand hover:underline">.rpm for Fedora</a> · <a href={FILES.appimage} className="font-semibold text-brand hover:underline">AppImage for the rest</a></span>
             {/* The command scrolls sideways; the copy button stays on the right. */}
-            <div className="flex w-full max-w-[460px] items-center gap-1 rounded-xl bg-[#f3f5f8] py-[3px] pr-[3px] pl-3 shadow-[inset_0_1px_3px_rgba(16,24,40,.08)]">
+            <div className="flex w-full max-w-[460px] items-center gap-1 rounded-xl bg-tint py-[3px] pr-[3px] pl-3 shadow-[inset_0_1px_3px_rgba(var(--sh),.08)]">
               <code className="min-w-0 flex-1 overflow-x-auto py-2 text-left font-mono text-[.85rem] whitespace-nowrap [mask-image:linear-gradient(90deg,#000_85%,transparent_100%)] md:text-[.9rem]">{APT}</code>
               <button className="raised flex size-11 flex-none cursor-pointer items-center justify-center rounded-[9px] text-muted hover:text-brand" aria-label={aptDone ? 'Copied' : 'Copy command'} onClick={() => copyApt(APT)}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -130,7 +130,7 @@ export function Download() {
             </motion.div>
           )}
         </div>
-        {os === 'other' && <span className="relative text-[.92rem] font-semibold text-[#b45309]">Not available for your system yet.</span>}
+        {os === 'other' && <span className="relative text-[.92rem] font-semibold text-warn">Not available for your system yet.</span>}
         <a href={RELEASES_ALL} className="relative text-[.9rem] leading-[44px] font-semibold text-brand underline-offset-4 hover:underline md:text-[.88rem] md:leading-normal md:text-subtle md:hover:text-brand">{os === 'other' || phone ? 'See all downloads' : 'Other platforms'}</a>
       </Reveal>
     </section>

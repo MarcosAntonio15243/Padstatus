@@ -9,14 +9,14 @@ const COLS = [
 
 export function Footer() {
   return (
-    <footer className="mt-0 flex w-full justify-center bg-white shadow-[0_-1px_0_rgba(16,24,40,.07)]">
+    <footer className="mt-0 flex w-full justify-center bg-surface shadow-[0_-1px_0_rgba(var(--sh),.07)]">
       <div className="flex w-[calc(100%-40px)] max-w-[1120px] flex-col md:w-[calc(100%-64px)]">
         {/* desktop: brand + 3 columns; tablet: brand on its own row; phone: 2 columns, Author on the second row */}
         <div className="grid grid-cols-2 gap-x-5 gap-y-5 pt-10 pb-6 md:grid-cols-3 md:gap-10 md:pt-12 md:pb-10 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
           <div className="col-span-2 flex flex-col gap-3 md:col-span-3 md:max-w-80 md:gap-4 lg:col-span-1">
             <Logo />
             <span className="text-[.92rem] leading-[1.55] text-subtle">Battery, charging and connection for every gamepad on your PC, without missing a moment of play.</span>
-            <span className="self-start rounded-[9px] bg-[#eceef2] px-3 py-[5px] text-[13px] font-bold text-muted">v{VERSION}</span>
+            <span className="self-start rounded-[9px] bg-chip px-3 py-[5px] text-[13px] font-bold text-muted">v{VERSION}</span>
           </div>
           {COLS.map((c) => (
             <div key={c.title} className="flex flex-col text-[.95rem] md:gap-3 md:text-[.92rem]">
@@ -25,7 +25,7 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-3 border-t border-[#eef0f3] pt-5 pb-10 text-[.8rem] leading-normal text-faint md:flex-row md:flex-wrap md:justify-between md:pt-6 md:pb-12 md:text-[.82rem]">
+        <div className="flex flex-col gap-3 border-t border-hair pt-5 pb-10 text-[.8rem] leading-normal text-faint md:flex-row md:flex-wrap md:justify-between md:pt-6 md:pb-12 md:text-[.82rem]">
           {/* TODO: license name once the repository has one. */}
           <span>© 2026 Marcos Antonio · <a href={LICENSE} className="inline-block leading-[44px] font-semibold text-brand hover:underline md:leading-normal">GPL-3.0</a></span>
           <span>3D controller models by their authors · <a href={CREDITS} className="inline-block leading-[44px] font-semibold text-brand hover:underline md:leading-normal">Credits</a></span>

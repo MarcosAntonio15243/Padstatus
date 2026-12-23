@@ -17,6 +17,8 @@ export const CREDITS = `${REPO}#credits`;
 export const LICENSE = `${REPO}/blob/main/LICENSE`;
 // Absolute: the landing is also opened straight at padstatus.vercel.app, outside the portfolio.
 export const PORTFOLIO = 'https://marcos-antonio-portfolio.vercel.app';
+// Canonical address for search engines: the portfolio path, not the padstatus.vercel.app copy.
+export const SITE_URL = `${PORTFOLIO}${BASE}/`;
 // The repository is GPL-3.0: the site can say "free and open source".
 export const LICENSE_READY = true;
 
