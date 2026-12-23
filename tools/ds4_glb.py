@@ -3,8 +3,9 @@
 A malha e os materiais ficam exatamente como vieram. Só as texturas que nunca aparecem grandes no app
 caem de 4096 para 2048 px (a placa de vídeo usaria essa versão reduzida de qualquer jeito); as dos
 analógicos ficam em 4096 por causa da tela de zoom. Isso derruba a memória de vídeo de ~1,9 GB para ~0,7 GB.
-Cada textura é gravada no menor formato entre WebP sem perda e JPEG 97 sem subamostragem de cor
-(erro médio ~1 em 255, invisível), o que leva o arquivo de 36 MB para ~17 MB.
+Cada textura vira WebP com perda em qualidade alta (95 nos mapas de normal, 90 no resto); na tela do
+app a diferença média fica em ~0,03 de 255, e o arquivo cai de 36 MB para ~9 MB.
+Rodar de novo sobre a própria saída funciona: o que já está em 2048 px e as marcas já pintadas ficam iguais.
 Uso: python3 tools/ds4_glb.py ~/Downloads/dualshock_4_playstation_controller.glb app/ui/models/ds4.glb
 """
 import io
@@ -24,22 +25,31 @@ gltf = json.loads(data[20:20 + jlen])
 bin_start = 20 + jlen + 8
 blob = data[bin_start:bin_start + struct.unpack('<I', data[20 + jlen:24 + jlen])[0]]
 
+def tex_src(k):
+    """Imagem de uma textura, direta ou pela extensão WebP (quando o script roda de novo sobre a própria saída)."""
+    t = gltf['textures'][k]
+    return t.get('source', t.get('extensions', {}).get('EXT_texture_webp', {}).get('source'))
+
+
 keep = set()
 for m in gltf['materials']:
     if m['name'] not in KEEP_4K:
         continue
     slots = [m.get(k) for k in ('normalTexture', 'occlusionTexture', 'emissiveTexture')]
     slots += [m['pbrMetallicRoughness'].get(k) for k in ('baseColorTexture', 'metallicRoughnessTexture')]
-    keep |= {gltf['textures'][s['index']]['source'] for s in slots if s}
+    keep |= {tex_src(s['index']) for s in slots if s}
 
 
 
-def encode(img):
-    """Menor entre WebP sem perda e JPEG 97 com cor completa (4:4:4)."""
-    webp, jpeg = io.BytesIO(), io.BytesIO()
-    img.save(webp, 'WEBP', lossless=True, quality=100, method=4)
-    img.save(jpeg, 'JPEG', quality=97, subsampling=0, optimize=True)
-    return min((webp.getvalue(), 'image/webp'), (jpeg.getvalue(), 'image/jpeg'), key=lambda r: len(r[0]))
+# Mapas de normal mostram artefato de compressão como relevo falso, então ficam com qualidade maior.
+normals = {tex_src(m['normalTexture']['index']) for m in gltf['materials'] if 'normalTexture' in m}
+
+
+def encode(i, img):
+    """WebP com perda em qualidade alta (95 nos mapas de normal, 90 no resto); a transparência vai sem perda."""
+    out = io.BytesIO()
+    img.save(out, 'WEBP', quality=95 if i in normals else 90, alpha_quality=100, method=6)
+    return out.getvalue(), 'image/webp'
 
 
 # Marcas pintadas por cima nas texturas de cor (posições relativas ao tamanho da imagem):
@@ -90,12 +100,7 @@ for i, im in enumerate(gltf['images']):
         img = img.resize((SIZE, SIZE), Image.LANCZOS)
         resized += 1
     img = scrub(i, img)
-    if img.mode == 'RGBA':  # o JPEG não guarda transparência
-        out = io.BytesIO()
-        img.save(out, 'WEBP', lossless=True, quality=100, method=4)
-        data, mime = out.getvalue(), 'image/webp'
-    else:
-        data, mime = encode(img)
+    data, mime = encode(i, img)
     replace[im['bufferView']] = data
     im['mimeType'] = mime
 
