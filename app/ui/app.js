@@ -863,17 +863,21 @@ function restoreShortcuts() {
   if (!T) { S.settings.combo = ['mode', 'start']; refresh(); }
 }
 
+// Os botões chegam mesmo com a janela escondida na bandeja ou atrás do jogo: só mexem na interface
+// (gravar atalho, navegar nos alertas) quando a janela está à vista e em foco.
+const watching = () => !document.hidden && document.hasFocus();
+
 // "Ou aperte e segure no controle": dois ou mais botões segurados por 1 s viram a combinação.
 const held = new Set();
 let holdTimer = null;
 function trackHold(button, pressed) {
   clearTimeout(holdTimer);
-  if (view !== 'atalhos') return;
+  if (view !== 'atalhos' || !watching()) return;
   if (slotWait !== null) { if (pressed) fillSlot(button); return; }
   if (held.size < 2) return;
   const set = [...held];
   holdTimer = setTimeout(() => {
-    const same = held.size === set.length && set.every((b) => held.has(b));
+    const same = watching() && held.size === set.length && set.every((b) => held.has(b));
     if (same && !(set.length === S.settings.combo.length && set.every((b) => S.settings.combo.includes(b)))) saveCombo(set);
   }, 1000);
 }
@@ -1564,7 +1568,7 @@ if (T) {
     if ((current.kind === 'generic' || !MODELS[current.kind]) && pressed) document.querySelectorAll('[data-readout]').forEach((el) => { el.textContent = t('recognized', SHORT(current.kind)[button] || button); });
     if (pressed) held.add(button); else held.delete(button);
     trackHold(button, pressed);
-    if (pressed && view === 'alertas') dpad(button);
+    if (pressed && view === 'alertas' && watching()) dpad(button);
   });
   T.event.listen('pad-stick', ({ payload: { id, side, x, y } }) => {
     if (id !== currentId) return;

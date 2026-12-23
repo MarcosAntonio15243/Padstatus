@@ -148,7 +148,11 @@ pub fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.show();
+        // O gerenciador de janelas (Muffin, Mutter...) barra o foco pedido de fora de um clique na janela e deixa
+        // ela atrás das outras: passar um instante por "sempre no topo" a traz para a frente mesmo assim.
+        let _ = w.set_always_on_top(true);
         let _ = w.set_focus();
+        let _ = w.set_always_on_top(false);
         // A interface guarda a animação de entrada do controle até a janela estar de fato na tela.
         let _ = app.emit_to("main", "window-shown", ());
     }
