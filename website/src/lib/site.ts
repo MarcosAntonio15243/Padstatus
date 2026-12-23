@@ -1,4 +1,4 @@
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 export const BASE = '/padstatus';
 export const REPO = 'https://github.com/MarcosAntonio15243/Padstatus';
 export const RELEASES = `${REPO}/releases/latest`;
